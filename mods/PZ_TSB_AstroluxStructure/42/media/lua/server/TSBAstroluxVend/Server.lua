@@ -33,6 +33,7 @@ local function offers()
     return catalog
 end
 local function reply(p,data)
+    data.adminAllowed=admin(p)
     if isServer() then sendServerCommand(p,C.channel,'view',data)
     elseif TSBAstroluxVendClient then TSBAstroluxVendClient.receive(data) end
 end

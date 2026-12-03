@@ -176,6 +176,7 @@ function U.install(Panel,request,send,Client)
   local gap=a and a.gap or 0;self.zoneGapSlider:setValues(0,math.max(10,gap),0.1,1,true);self.zoneGapSlider:setCurrentValue(gap,true)
  end
  function Panel:previewZone()
+  if not self.adminPricing or not Access.allowed(self.player)then self.message='Administrator access required.';return end
   local a=self.spawnArea
   if self.adminPricing then
    local f=self.zoneFields
@@ -189,6 +190,7 @@ function U.install(Panel,request,send,Client)
   self.message='Viewing layout only; nothing saved. Vehicles face '..a.heading..'; gap '..tostring(a.gap or 0)..' tiles.'
  end
  function Panel:saveZone()
+  if not self.adminPricing or not Access.allowed(self.player)then self.message='Administrator access required.';return end
   local rows=tonumber(self.zoneRowGap:getText());if not rows or Areas.spacing(rows)==nil then self.message='Enter a non-negative row gap.';return end
   local gap,why=Areas.spacing(tonumber(self.zoneGap:getText()));if not tonumber(self.zoneGap:getText()) or gap==nil then self.message=why or 'Enter car spacing in tiles.';return end
   local f=self.zoneFields

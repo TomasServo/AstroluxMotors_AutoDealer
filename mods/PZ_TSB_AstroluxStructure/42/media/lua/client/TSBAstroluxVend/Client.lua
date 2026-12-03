@@ -23,6 +23,10 @@ local Panel=ISPanel:derive('TSBAstroluxVendPanel')
 local panel,selectedTerminal,requester
 local function send(p,command,args)
     requester=p
+    if (command=='areaSet'or command=='areaGap'or command=='areaDelete'or command=='zoneNumber'or command=='zoneBorder'or command=='setPrices')and not Access.allowed(p)then
+        if panel then panel.message='Administrator access required.'end
+        return
+    end
     if isClient() then sendClientCommand(p,C.channel,command,args)
     elseif TSBAstroluxVendServer then TSBAstroluxVendServer.handle(p,command,args) end
 end
@@ -56,6 +60,14 @@ function Panel:close()
     self:removeFromUIManager();if panel==self then panel=nil end
 end
 function Client.receive(data)
+    if type(data)~='table'then return end
+    if panel and data.terminal and panel.location.kioskId and data.terminal~=panel.location.kioskId then return end
+    if panel then
+        if data.adminAllowed==false or not Access.allowed(panel.player)then
+            require('TSBAstroluxVend/AdminTabs').apply(panel,{adminAllowed=false})
+        end
+        panel.waitingSince=nil;panel.openRetries=nil
+    end
     if data.ok and data.tradeSuccess and data.tradeSuccess~=Client.lastTradeSound then
         Client.lastTradeSound=data.tradeSuccess;require('TSBAstroluxVend/AudioSettings').playPurchase(panel and panel.player or requester)
     end
@@ -87,10 +99,7 @@ function Client.receive(data)
     if data.quote then panel.confirm:setTitle('Confirm Purchase â€” $'..data.quote.price)
     else panel.confirm:setTitle('Confirm Purchase') end
     if not data.ok then TradeSelection.invalidate(panel);return end
-    if not Access.allowed(panel.player)or data.adminAllowed==false then data.adminPricing=nil end
-    panel.adminPricing=data.adminPricing
-    panel.adminButton:setVisible(data.adminPricing~=nil)
-    panel.zoneButton:setVisible(data.adminPricing~=nil)
+    data.adminPricing=require('TSBAstroluxVend/AdminTabs').apply(panel,data)
     panel.simple=data.simple;panel.bankAvailable=data.bankAvailable;panel.bankBalance=data.bankBalance;panel.bankBalances=data.bankBalances or {}
     local selected=panel.paymentIDs[panel.payment.selected]
     panel.paymentIDs=data.paymentMethods or {'cash'};panel.payment:clear()
@@ -127,8 +136,29 @@ local function open(p,obj,command)
     panel=Panel:new(30,20,990,755)
     panel.player=p;panel.location=argsFor(obj)
     panel:initialise();panel:addToUIManager();panel.moveWithMouse=true
+    panel.message='Waiting for the server kiosk catalog...'
+    panel.waitingSince=getTimestampMs()
+    panel.openRetries=0
+    print('[Astrolux kiosk] Requesting catalog; local admin='..tostring(Access.allowed(p)))
     send(p,command,panel.location)
 end
+Events.OnTick.Add(function()
+    if panel and panel.adminPricing and not Access.allowed(panel.player)then
+        require('TSBAstroluxVend/AdminTabs').apply(panel,{adminAllowed=false})
+        panel:updateZone()
+    end
+    if panel and panel.waitingSince and isClient()and (panel.openRetries or 0)<2
+        and getTimestampMs()-panel.waitingSince>=3000*((panel.openRetries or 0)+1)then
+        panel.openRetries=(panel.openRetries or 0)+1
+        -- Only retry the read-only initial catalog request, never money/zone commands.
+        send(panel.player,'open',panel.location)
+    end
+    if panel and panel.waitingSince and getTimestampMs()-panel.waitingSince>10000 then
+        panel.waitingSince=nil
+        panel.message='No kiosk response from server. Close and reopen the kiosk; check the server Astrolux kiosk log if this repeats.'
+        print('[Astrolux kiosk] No opening response after 10 seconds.')
+    end
+end)
 -- Use the native object-click route so selecting a kiosk consumes the world click.
 local function installKioskLeftClick()
     if not ISObjectClickHandler or ISObjectClickHandler.TSBAstroluxKioskLeftClick then return end

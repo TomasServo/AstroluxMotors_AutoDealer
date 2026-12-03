@@ -20,7 +20,7 @@ function Base:getSubMenu(id)return menus[id]end
 ISContextMenu={getNew=function(_,parent)local m=menu();m.parent=parent;m.subOptionNums=#menus+1;menus[#menus+1]=m;return m end}
 local source=arg[1] or 'mods/PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/AdminContextMenu.lua'
 local label=arg[2] or 'Astrolux Tower'
-local names={Vending={'Shop at MD Vending','Vending Administration'},['Kentucky B&B']={'Kentucky B&B: My room rental status','Kentucky B&B Admin'},['Auto Works']={'Auto Works: Register Workshop','Auto Works: options'},['Astrolux Tower']={'Place Astrolux Tower...','Delete Astrolux Tower test'}}
+local names={Vending={'Shop at MD Vending','Vending Administration'},['Kentucky B&B']={'Kentucky B&B: My room rental status','Kentucky B&B Admin'},['Auto Works']={'Auto Works: Register Workshop','Auto Works: options'},['Astrolux Tower']={'Place Astrolux Tower...','Delete Nearby Astrolux Tower...'}}
 local labels=assert(names[label]);local access='admin';getSpecificPlayer=function()return{getAccessLevel=function()return access end}end
 local M=dofile(source);startup()
 local root=menu();root:addOption('Walk to');local called=0;local callback=function()called=called+1 end
@@ -64,4 +64,4 @@ end
 result=true;assert(ISWorldObjectContextMenu.createMenu(0)==true)
 result=menu();result:addOption(labels[1]);ISInventoryPaneContextMenu.createMenu(0);assert(result.options[1].name=='TSB Admin')
 result=menu();result:addOption(labels[1]);ISInventoryPaneContextMenu.createMenuNoItems(0);assert(result.options[1].name=='TSB Admin')
-print('Service menu grouping passed: '..label..' owns its admin menu; callbacks, parameters, permissions, nested parents, native pooling and nonadmin behavior preserved')
+print('PASS Service menu grouping: '..label..' owns its admin menu; callbacks, parameters, permissions, nested parents, native pooling and nonadmin behavior preserved')
