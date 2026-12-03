@@ -1,10 +1,14 @@
 # Astrolux Motors Auto Dealer
 
-**0.9 Beta for Project Zomboid Build 42.21.0.** Single-player release checks passed. Multiplayer remains experimental.
+**1.0 for Project Zomboid Build 42.** Multiplayer remains experimental. See [1.0 validation and package compatibility](docs/RELEASE-1.0.txt).
 
-[Download 0.9 Beta](https://github.com/TomasServo/AstroluxMotors_AutoDealer/releases/tag/v0.9-beta) · [Install the Challenge or saved world](docs/wiki/Install-the-Demo.md) · [Project wiki](https://github.com/TomasServo/AstroluxMotors_AutoDealer/wiki)
+[Download 1.0](https://github.com/TomasServo/AstroluxMotors_AutoDealer/releases/tag/v1.0.0) · [Install the Challenge or saved world](docs/wiki/Install-the-Demo.md) · [Project wiki](https://github.com/TomasServo/AstroluxMotors_AutoDealer/wiki)
 
 A furnished glass showroom with vehicle sales, trade-ins, configurable pricing and delivery areas, automatic entrances, sales kiosks, mannequin controls and personal audio settings.
+
+## Package compatibility
+
+Workshop uses the original public 0.9 tile IDs. TSB servers using the existing remapped dev package must use the separately named **TSB integration** archive. These packages are not interchangeable in an existing save. The public package conflicts with current TSB_Environment registrations; no automatic migration is provided.
 
 ## Install
 
@@ -12,9 +16,9 @@ With the game closed, install the release's `mods/PZ_TSB_AstroluxStructure` fold
 
 Choose **Challenges -> Astrolux Motors Auto Dealer** for a fresh showroom. To import the supplied world, follow the [exact save-folder instructions](docs/wiki/Install-the-Demo.md); the save ZIP alone does not install its required mods. Resume through **Load** after quitting normally.
 
-The matching saved world is [Astrolux Motors Auto Dealer.zip](https://github.com/TomasServo/AstroluxMotors_AutoDealer/raw/refs/tags/v0.9-beta/bundled-saves/Astrolux%20Motors%20Auto%20Dealer.zip). Both the Challenge and bundled world use the current tested runtime. No debug mode or manual tower paste is needed for the Challenge.
+The matching saved world is [Astrolux Motors Auto Dealer.zip](https://github.com/TomasServo/AstroluxMotors_AutoDealer/raw/refs/tags/v0.9-beta/bundled-saves/Astrolux%20Motors%20Auto%20Dealer.zip). The Challenge and bundled world are retained historical 0.9 artifacts; they have not been revalidated for 1.0. No debug mode or manual tower paste is needed for the Challenge.
 
-## Changes and validation
+## Historical 0.9 changes and validation
 
 Diagonal glass movement and corner-cabinet collision are corrected for single-player. Both couches and the tables retain native interaction and draw order. The green lamp is removed. Personal Showroom Music defaults to 25%; existing personal choices and administrator levels are preserved.
 

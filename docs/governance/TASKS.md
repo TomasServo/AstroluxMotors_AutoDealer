@@ -45,3 +45,9 @@ State: In Progress. Preserve public 0.9 runtime features; backport native Kahlua
 Publication gate: existing 0.9 tile IDs conflict with Environment, whereas existing dev saves use remapped IDs. No verified public-save migration exists yet. Do not tag/upload 1.0 or silently count this as passed.
 Existing public Workshop item: 3830365909, Astrolux Motors Auto Dealer by TomasServo; observed 0.9 Beta.
 Testing: use only the existing PZ_Dev_Vanilla server and matched client. Do not create test worlds. Multiuser testing remains deferred.
+
+### Release resolution
+
+Keep two explicit artifacts: public unchanged0.9 IDs, and existing TSB integration8010/8011/8012 IDs. Direct anonymous download of Workshop item3830365909 confirms both public registration lists and all18 tile-definition files are unchanged; see PUBLIC-TILE-UPGRADE-1.0.json. This resolves public sprite-ID upgrade safety without migration. It does not make the public artifact compatible with the current Environment registrations. The local TSB integration artifact stays outside Steam-managed directories. Never swap variants on existing saves. Packaging verifies only two mod.info files differ.
+
+User additionally requests removal of TSB_SaveRecovery01. Dev package disabled and archived; client join exposed retained Base.LS_Microphone dictionary requirement. Existing Core static compatibility definitions prepared for coordinated installation, preserving dictionary IDs without restoring the recovery mod. Hue/BBS chat owns shared dev/client controls until its user-authorized test completes; AutoVendor native acceptance follows.
