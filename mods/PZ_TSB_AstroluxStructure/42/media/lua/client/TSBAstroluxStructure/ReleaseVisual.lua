@@ -263,10 +263,12 @@ function Glass:renderSite(record)
      local names=vehicles[level+1]
      local bays={{3,0,northStructure=true},{0,3,rotated=true,westStructure=true},{9,3,rotated=true},{3,9}}
      for i,b in ipairs(bays) do
-      -- Lab comparison: omit the rear pair before optimizing retained geometry.
-      -- Keep restoration available until fixed-view occlusion is live-verified.
-      local northFrameOnly=i==1 and level==1 and s.showRearTowerBays~=true
-      if i>2 or s.showRearTowerBays==true or northFrameOnly then
+      -- Each tower saves its north/west cubes independently. Older records
+      -- keep both hidden, including the accepted middle-tier north frame.
+      local showBay=i>2 or (i==1 and record.northCarCubesEnabled==true)
+       or (i==2 and record.westCarCubesEnabled==true)
+      local northFrameOnly=i==1 and level==1 and not showBay
+      if showBay or northFrameOnly then
       measured('bays',self.drawPanes,self,{siteX=x+b[1],siteY=y+b[2],stackRevision=1,layerVisible={Frame=true},previewBay=true,
        vehicleImages=s.vehicleImages,northFrameOnly=northFrameOnly,glassOverlay=s.glassOverlay,bayDetails=s.bayDetails,fixtureLights=s.fixtureLights,platformStyleTest=s.platformStyleTest,
        northStructure=b.northStructure,rotated=b.rotated,westStructure=b.westStructure,levelOffset=level,

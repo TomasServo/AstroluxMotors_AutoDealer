@@ -11,7 +11,8 @@ function M.snapshot()
  local out={}
  for _,r in ipairs(Records.all())do if r.releaseTower then
   out[#out+1]={id=r.id,x=r.x,y=r.y,status=r.status,combinedSize=12,releaseTower=1,slidingDoorsRevision=r.slidingDoorsRevision,
-   closedEntrances=r.closedEntrances or {},coffeeRestockEnabled=r.coffeeRestockEnabled,automaticDoorsEnabled=r.automaticDoorsEnabled,displayOutfitsLocked=r.displayOutfitsLocked}
+   closedEntrances=r.closedEntrances or {},coffeeRestockEnabled=r.coffeeRestockEnabled,automaticDoorsEnabled=r.automaticDoorsEnabled,displayOutfitsLocked=r.displayOutfitsLocked,
+   northCarCubesEnabled=r.northCarCubesEnabled==true,westCarCubesEnabled=r.westCarCubesEnabled==true}
  end end
  return {records=out}
 end
@@ -106,6 +107,7 @@ function M.handle(p,command,args)
    M.broadcast();reply(p,'result',{ok=true,message='Astrolux tower placed. Configure delivery zones in its kiosks.'});return
   elseif command=='setting'then
    local r=active(p,args);assert(type(args.enabled)=='boolean','Choose an on/off value')
+   local resultMessage='Tower setting saved.'
    if args.setting=='entrance'then
     assert(args.edge=='north'or args.edge=='west'or args.edge=='south'or args.edge=='east','Unknown entrance')
     local open=not(r.closedEntrances and r.closedEntrances[args.edge])
@@ -113,8 +115,15 @@ function M.handle(p,command,args)
    elseif args.setting=='coffee'then r.coffeeRestockEnabled=args.enabled;r.coffeeRestockResumeAt=args.enabled and getTimestamp()+600 or nil
    elseif args.setting=='displayLocks'then require('TSBAstroluxStructure/DisplayLocks').set(r,args.enabled)
    elseif args.setting=='automaticDoors'then r.automaticDoorsEnabled=args.enabled
+   elseif args.setting=='carCubes'then
+    assert(args.edge=='north'or args.edge=='west','Choose north-facing or west-facing car cubes')
+    -- These are decorative display bays. Persist only the selected tower/side;
+    -- rendering reads this record without spawning or deleting world objects.
+    local field=args.edge=='north'and'northCarCubesEnabled'or'westCarCubesEnabled'
+    r[field]=args.enabled
+    resultMessage=(args.edge=='north'and'North'or'West')..'-facing car cubes '..(args.enabled and'added.'or'removed.')
    else error('Unknown tower setting')end
-   M.broadcast();reply(p,'result',{ok=true,message='Tower setting saved.'});return
+   M.broadcast();reply(p,'result',{ok=true,message=resultMessage});return
   elseif command=='recover'then
    local entry=type(args.token)=='string'and journal()[args.token]
    assert(entry and entry.status=='hold'and args.confirmed==true,'Choose and confirm a held placement')
