@@ -51,7 +51,13 @@ function M.handle(p,command,args)
  M.last[actor]=now
  local ok,why=pcall(function()
   assert(Access.allowed(p),'Administrator access required')
-  if command=='reviewDeleteNearby'then
+  if command=='terrainReview'then
+   local data,reason=require('TSBAstroluxStructure/TerrainManager').review(p,args.x,args.y)
+   if data then reply(p,'terrainReview',data)else reply(p,'result',{ok=false,message=reason})end;return
+  elseif command=='terrainClear'then
+   local result,reason=require('TSBAstroluxStructure/TerrainManager').execute(p,args.token)
+   reply(p,'result',{ok=result~=nil,message=result or reason});return
+  elseif command=='reviewDeleteNearby'then
    local nearest,distance
    for _,r in ipairs(Records.all())do
     if r.releaseTower and type(r.x)=='number'and type(r.y)=='number'and (p:getX()-r.x)^2+(p:getY()-r.y)^2<=900 then

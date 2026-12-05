@@ -3,13 +3,14 @@ require 'ISUI/ISWorldObjectContextMenu'
 require 'ISUI/ISInventoryPaneContextMenu'
 local M={}
 local groups={'Astrolux Tower'}
-local tower={['Place Astrolux Tower...']=true,['Inspect Held Astrolux Placements']=true,
+local tower={['Astrolux Terrain Manager...']=true,['Place Astrolux Tower...']=true,['Inspect Held Astrolux Placements']=true,
  ['Measure Tower Drawing (120 frames)']=true,['Show Tower Vehicle Images']=true,
  ['Hide Tower Vehicle Images']=true,['Show Rear Tower Bays']=true,['Hide Rear Tower Bays']=true}
 local function group(name)
  if type(name)~='string' then return end
  if tower[name] or name:find('Delete Astrolux Tower',1,true)==1
   or name:find('Delete Nearby Astrolux Tower',1,true)==1
+  or name:find('Mark Astrolux Tower on My Map (',1,true)==1
   or name:find('Astrolux Car Cubes (',1,true)==1 then return 'Astrolux Tower' end
 end
 local function submenu(context,name)

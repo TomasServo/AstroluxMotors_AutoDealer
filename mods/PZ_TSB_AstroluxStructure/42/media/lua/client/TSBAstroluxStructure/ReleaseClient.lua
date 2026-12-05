@@ -79,13 +79,14 @@ function M.receive(command,data)
    if button.internal=='YES'and not sent then sent=true;M.send('deleteTower',{token=data.token})end
   end,0)
   modal:initialise();modal:addToUIManager()
+ elseif command=='terrainReview'then require('TSBAstroluxStructure/TerrainPanel').open(data)
  elseif command=='result'then message(tostring(data.message))
  elseif command=='holds'then
   require('TSBAstroluxStructure/ReleaseRecoveryPanel').open(data.rows or {})
  end
 end
 local Cursor
-function M.start()
+function M.start(terrain)
  if not Cursor then
   require 'BuildingObjects/ISBuildingObject'
   require 'BuildingObjects/ISBuildCursorMouse'
@@ -96,15 +97,18 @@ function M.start()
   function Cursor:render(x,y,z,sq)
    if z~=0 then return end
    if not self.tile then self.tile=IsoSprite.new();self.tile:LoadSingleTexture('carpentry_02_56')end
-   for dx=0,12 do for dy=0,12 do self.tile:RenderGhostTileColor(x+dx,y+dy,0,.15,.65,1,.3)end end
+   local lo,hi=self.terrain and -1 or 0,self.terrain and 13 or 12
+   for dx=lo,hi do for dy=lo,hi do self.tile:RenderGhostTileColor(x+dx,y+dy,0,.15,.65,1,.3)end end
+   if self.terrain then self.tooltipName='Astrolux Terrain Manager';self.tooltipTxt='Click to inspect the 13 x 13 tower site and its one-tile border. Nothing is removed during inspection.';self:renderTooltip();return end
    self.tooltipName='Place Astrolux Tower';self.tooltipTxt='Click to request server validation of this 13 x 13 footprint. Stand outside it, within 30 tiles. Existing objects remain.';self:renderTooltip()
   end
   function Cursor:onSquareSelected(sq)
-   if sq and sq:getZ()==0 then getCell():setDrag(nil,self.player);M.send('review',{x=sq:getX(),y=sq:getY()})end
+   if sq and sq:getZ()==0 then getCell():setDrag(nil,self.player);M.send(self.terrain and 'terrainReview'or'review',{x=sq:getX(),y=sq:getY()})end
   end
  end
  local p=getSpecificPlayer(0);if not Access.allowed(p)then return end
  local o=ISBuildCursorMouse.new(Cursor,p,Cursor.onSquareSelected,Cursor.isValid)
+ o.terrain=terrain==true
  o.dragNilAfterPlace=true;o:setSprite('carpentry_02_56');getCell():setDrag(o,p:getPlayerNum())
 end
 Events.OnServerCommand.Add(function(module,command,data)if module==M.channel then M.receive(command,data)end end)
@@ -133,6 +137,7 @@ function M.addMenu(index,context,test)
   if option.name=='Place Astrolux Tower...'then return true end
  end
  context:addOption('Place Astrolux Tower...',nil,M.start)
+ context:addOption('Astrolux Terrain Manager...',nil,function()M.start(true)end)
  context:addOption('Inspect Held Astrolux Placements',nil,function()M.send('holds')end)
  context:addOption('Delete Nearby Astrolux Tower...',nil,function()M.send('reviewDeleteNearby')end)
  local p=getSpecificPlayer(index)
@@ -151,6 +156,7 @@ function M.addMenu(index,context,test)
  end)
  for _,entry in ipairs(nearby)do
   local r=entry.record;local id=r.id
+  if r.status=='ready'then context:addOption('Mark Astrolux Tower on My Map ('..r.x..', '..r.y..')',nil,function()require('TSBAstroluxStructure/TowerMapMarker').mark(r)end)end
   local nearest=entry.distance==nearby[1].distance and 'Nearest â€” 'or ''
   context:addOption('Delete Astrolux Tower â€” '..nearest..string.format('%.1f',entry.distance)..' Tiles ('..r.x..', '..r.y..')...',nil,function()M.send('reviewDelete',{id=id})end)
  end
