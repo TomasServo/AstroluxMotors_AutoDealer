@@ -13,6 +13,12 @@ function M.open(data)
  local listY=60+4*(fh+4);local listH=math.max(280,fh*10);local footer=listY+listH+12
  local col=(width-34)/2
  local panel=ISPanel:new(40,40,width,footer+fh+16+2*(bh+10)+12);panel:initialise();panel:addToUIManager();panel.moveWithMouse=true;M.panel=panel
+ local preview=require('TSBAstroluxStructure/TerrainPreview').open(data.x,data.y)
+ local remove=panel.removeFromUIManager
+ panel.removeFromUIManager=function(self)
+  if preview then preview:removeFromUIManager();preview=nil end
+  remove(self)
+ end
  local list=ISScrollingListBox:new(12,listY,width-24,listH);list:initialise();panel:addChild(list)
  list.itemheight=3*(fh+4)+8
  list.doDrawItem=function(self,y,item,alt)
@@ -42,7 +48,7 @@ function M.open(data)
   self:drawText('Astrolux Terrain Manager | '..data.x..', '..data.y,12,10,1,1,1,1,UIFont.Medium)
   self:drawText('13 x 13 tower + one-tile border',12,50,1,1,1,1,UIFont.Small)
   self:drawText(summary,12,50+fh+4,.7,1,.8,1,UIFont.Small)
-  self:drawText('Clear is disabled while protected blockers remain.',12,50+2*(fh+4),1,.8,.5,1,UIFont.Small)
+  self:drawText(data.blocked>0 and 'Clear is disabled while protected blockers remain.'or'Blue: tower footprint | Amber: clearing border',12,50+2*(fh+4),1,.8,.5,1,UIFont.Small)
   self:drawText(data.total>500 and 'First 500 entries shown; choose a clearer site.'or'Review the list, then clear and place in one step.',12,footer,1,1,1,1,UIFont.Small)
  end
 end
