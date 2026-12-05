@@ -130,6 +130,14 @@ function M.handle(p,command,args)
     M.broadcast();error('Placement held for inspection: '..tostring(err))
    end
    M.broadcast();reply(p,'result',{ok=true,message='Astrolux tower placed. Configure delivery zones in its kiosks.'});return
+  elseif command=='restoreDecor'then
+   local r=active(p,args)
+   local count,lamps=require('TSBAstroluxStructure/RestoreDecor').apply(r,p)
+   reply(p,'result',{ok=true,message='Restored '..count..' furnishing pieces; removed '..lamps..' retired lamps.'});return
+  elseif command=='concreteSurround'then
+   local r=active(p,args)
+   local count=require('TSBAstroluxStructure/ConcreteSurround').apply(r)
+   reply(p,'result',{ok=true,message='Dark tile surround complete: '..count..' floor tiles updated.'});return
   elseif command=='setting'then
    local r=active(p,args);assert(type(args.enabled)=='boolean','Choose an on/off value')
    local resultMessage='Tower setting saved.'

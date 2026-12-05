@@ -46,7 +46,7 @@ function M.apply(record,active)
    skipped=skipped+1 -- Preserve player-replaced/removed floors and foreign owners.
   else
    local target,why
-   if active then target,why=L.target(x,y,tile.from)
+   if active then target,why=L.target(x,y,record.concreteSurround and record.concreteSurround.material or tile.from)
    else target=tile.diagonalSquareSprite or tile.to end
    if not target then return nil,why end
    if target~=current then

@@ -18,18 +18,18 @@ local function owned(o,r,sq)
  return false
 end
 local function plan(p,id)
- if not (Access.allowed(p))then return nil,'Administrator access required' end 
+ if not (Access.allowed(p))then return nil,'Administrator access required' end
  local r;for _,v in ipairs(Records.all())do if v.id==id and v.releaseTower then r=v end end
- if not (r)then return nil,'Select a pasted release tower' end 
- if not (p:getZ()==0 and (p:getX()-r.x)^2+(p:getY()-r.y)^2<=900)then return nil,'Stand within 30 tiles of the tower' end 
- if not (p:getX()<r.x-1 or p:getX()>r.x+14 or p:getY()<r.y-1 or p:getY()>r.y+14)then return nil,'Stand outside the tower footprint' end 
+ if not (r)then return nil,'Select a pasted release tower' end
+ if not (p:getZ()==0 and (p:getX()-r.x)^2+(p:getY()-r.y)^2<=900)then return nil,'Stand within 30 tiles of the tower' end
+ if not (p:getX()<r.x-1 or p:getX()>r.x+14 or p:getY()<r.y-1 or p:getY()>r.y+14)then return nil,'Stand outside the tower footprint' end
  local out={record=r,objects={},floors={},terminals={}}
  for id in pairs(r.deleteTerminals or {})do out.terminals[id]=true end
  for z=4,0,-1 do for dx=-1,13 do for dy=-1,13 do
   local sq=getCell():getGridSquare(r.x+dx,r.y+dy,z)
   if z==0 then if not (sq)then return nil,'Load the entire tower site before deleting' end end
   if sq then
-   if not (sq:getMovingObjects():size()==0 and sq:getStaticMovingObjects():size()==0)then return nil,'Move occupants, bodies & animals out of the tower first' end 
+   if not (sq:getMovingObjects():size()==0 and sq:getStaticMovingObjects():size()==0)then return nil,'Move occupants, bodies & animals out of the tower first' end
    local list=sq:getObjects()
    for i=0,list:size()-1 do local o=list:get(i)
     if owned(o,r,sq)then
@@ -41,9 +41,11 @@ local function plan(p,id)
  end end end
  local vehicles=getCell():getVehicles():iterator()
  while vehicles:hasNext()do local v=vehicles:next()
-  if not (v:getX()<r.x-2 or v:getX()>r.x+15 or v:getY()<r.y-2 or v:getY()>r.y+15)then return nil,'Move vehicles clear of the tower first' end 
+  if not (v:getX()<r.x-2 or v:getX()>r.x+15 or v:getY()<r.y-2 or v:getY()>r.y+15)then return nil,'Move vehicles clear of the tower first' end
  end
- for _,t in ipairs(r.flooring and r.flooring.tiles or {})do
+ local floorTiles={};for _,t in ipairs(r.flooring and r.flooring.tiles or {})do floorTiles[#floorTiles+1]=t end
+ for _,t in ipairs(r.concreteSurround and r.concreteSurround.tiles or {})do floorTiles[#floorTiles+1]=t end
+ for _,t in ipairs(floorTiles)do
   local sq=getCell():getGridSquare(t.x,t.y,0);if not sq then return nil,'Ground unloaded'end;local o=sq:getFloor()
   if o and o:getModData().TSBAstroluxFlooring==r.id then
    if name(o)==t.to then
@@ -54,11 +56,11 @@ local function plan(p,id)
  end
  local db=ModData.getOrCreate('TSBAstroluxVend.State.v1')
  for _,h in pairs(db.kioskHolds or {})do
-  if not (h.x<r.x-1 or h.x>r.x+13 or h.y<r.y-1 or h.y>r.y+13)then return nil,'Resolve held kiosk placement before deleting this tower' end 
+  if not (h.x<r.x-1 or h.x>r.x+13 or h.y<r.y-1 or h.y>r.y+13)then return nil,'Resolve held kiosk placement before deleting this tower' end
  end
  for id,t in pairs(db.terminals or {})do
   if t.x>=r.x and t.x<=r.x+12 and t.y>=r.y and t.y<=r.y+12 then
-   if not (out.terminals[id])then return nil,'An unrelated kiosk is inside this tower; move it first' end 
+   if not (out.terminals[id])then return nil,'An unrelated kiosk is inside this tower; move it first' end
   end
  end
  for _,o in pairs(db.orders or {})do if not (not out.terminals[o.terminal]or o.status=='delivered')then return nil,'Resolve pending purchases before deleting this tower' end end

@@ -8,10 +8,10 @@ function M.open()
  if M.panel then M.panel:removeFromUIManager()end
  local fh=getTextManager():getFontHeight(UIFont.Small)
  local bh=math.max(32,fh+12);local gap=10
- local col=math.max(390,getTextManager():MeasureStringX(UIFont.Small,'Remove North-Facing Car Cubes (3)')+28)
+ local col=math.max(390,getTextManager():MeasureStringX(UIFont.Small,'Restore Rugs, Couches & Remove Old Lamp')+28)
  local width=col*2+34;local listY=60+2*(bh+gap)+2*(fh+4)
  local listH=math.max(180,fh*6);local bottom=listY+listH+12
- local panel=ISPanel:new(40,40,width,bottom+3*(bh+gap)+12);panel:initialise();panel:addToUIManager();panel.moveWithMouse=true;M.panel=panel
+ local panel=ISPanel:new(40,40,width,bottom+4*(bh+gap)+12);panel:initialise();panel:addToUIManager();panel.moveWithMouse=true;M.panel=panel
  local client=require 'TSBAstroluxStructure/ReleaseClient'
  local list=ISScrollingListBox:new(12,listY,width-24,listH);list:initialise();panel:addChild(list)
  local function selected()local v=list.items[list.selected];return v and v.item end
@@ -27,8 +27,10 @@ function M.open()
  local west=button(22+col,bottom,col,'West-facing car cubes',function()cube('west')end)
  local marker=button(12,bottom+bh+gap,col,'Mark Tower on My Map',function()local r=selected();if r then panel:removeFromUIManager();require('TSBAstroluxStructure/TowerMapMarker').mark(r)end end)
  local delete=button(22+col,bottom+bh+gap,col,'Delete Selected Tower...',function()local r=selected();if r then client.send('reviewDelete',{id=r.id});panel:removeFromUIManager()end end)
- button(12,bottom+2*(bh+gap),col,'Refresh Towers',function()client.send('sites')end)
- button(22+col,bottom+2*(bh+gap),col,'Close',function()panel:removeFromUIManager()end)
+ local restore=button(12,bottom+2*(bh+gap),col,'Restore Rugs, Couches & Remove Old Lamp',function()local r=selected();if r then client.send('restoreDecor',{id=r.id})end end)
+ local pave=button(22+col,bottom+2*(bh+gap),col,'Add Matching Dark Tile Surround',function()local r=selected();if r then client.send('concreteSurround',{id=r.id})end end)
+ button(12,bottom+3*(bh+gap),col,'Refresh Towers',function()client.send('sites')end)
+ button(22+col,bottom+3*(bh+gap),col,'Close',function()panel:removeFromUIManager()end)
  local lastRows
  panel.prerender=function(self)
   ISPanel.prerender(self)
@@ -50,7 +52,7 @@ function M.open()
   local r=selected();local player=getSpecificPlayer(0);local allowed=Access.allowed(player)
   local ready=allowed and r and r.status=='ready'and player:getZ()==0
    and player:getX()>=r.x-3 and player:getX()<=r.x+15 and player:getY()>=r.y-3 and player:getY()<=r.y+15
-  north:setEnable(ready==true);west:setEnable(ready==true)
+  north:setEnable(ready==true);west:setEnable(ready==true);restore:setEnable(ready==true);pave:setEnable(ready==true)
   north:setTitle((r and r.northCarCubesEnabled and 'Remove'or'Add')..' North-Facing Car Cubes (3)')
   west:setTitle((r and r.westCarCubesEnabled and 'Remove'or'Add')..' West-Facing Car Cubes (3)')
   marker:setEnable(allowed and r~=nil and r.status=='ready');delete:setEnable(allowed and r~=nil)
