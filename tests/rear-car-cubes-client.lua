@@ -6,7 +6,8 @@ package.loaded['ISUI/ISModalRichText']=true
 local client=true;local admin=true;local dead=false;local z=0;local x,y=115,106
 function isClient()return client end
 function isServer()return false end
-function getTimestampMs()return 1000 end
+local now=1000
+function getTimestampMs()return now end
 local player={getAccessLevel=function()return admin and 'admin'or'None'end,
  isDead=function()return dead end,getZ=function()return z end,getX=function()return x end,
  getY=function()return y end,getPlayerNum=function()return 0 end}
@@ -38,6 +39,7 @@ function sendClientCommand(p,channel,command,args)
  sent[#sent+1]={command=command,args=args}
 end
 local Client=require 'TSBAstroluxStructure/ReleaseClient'
+local refreshSites,disconnect=callbacks.OnTick,callbacks.OnDisconnect
 local function cubeMenu(context,r)
  local option=assert(context:getOptionFromName('Astrolux Car Cubes ('..r.x..', '..r.y..')'),'Missing tower-specific cube menu')
  return assert(context:getSubMenu(option.subOption))
@@ -129,3 +131,14 @@ c=counts(original);assert(c.north==0 and c.west==0,'One tower cannot inherit the
 obscured=true;c=counts(shown);assert(#drawn==0,'Existing player cutaway must still hide the decorative tower')
 obscured=false;z=1;c=counts(shown);assert(#drawn==0,'Existing floor visibility must remain unchanged')
 print('PASS: per-tower north/west cube menus, exact commands, permissions, defaults, three-bay rendering and player cutaway')
+
+-- Retain the deployed join retry while keeping source v4 deletion reconciliation.
+client=true;z=0;admin=true
+disconnect();sent={};now=2999;refreshSites();assert(#sent==0)
+now=3000;refreshSites();assert(#sent==1 and sent[1].command=='sites')
+Client.receive('sites',{records={}});assert(Client.sitesReceived)
+now=32999;refreshSites();assert(#sent==1)
+now=33000;refreshSites();assert(#sent==2)
+disconnect();assert(not Client.sitesReceived and Client.lastSitesRequest==0)
+now=36000;refreshSites();assert(#sent==3)
+print('PASS: deployed three-second initial and thirty-second acknowledged refresh, reconnect reset')

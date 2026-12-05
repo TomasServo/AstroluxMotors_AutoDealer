@@ -1,6 +1,6 @@
 require 'ISUI/ISModalRichText'
 local Access=require 'TSBAstroluxStructure/ReleaseAccess'
-local M={channel='TSBAstroluxRelease'}
+local M={channel='TSBAstroluxRelease',sitesReceived=false,lastSitesRequest=0}
 TSBAstroluxReleaseClient=M
 local function message(text)
  local p=getSpecificPlayer(0);if not p then return end
@@ -25,6 +25,7 @@ function M.receive(command,data)
    end end end
   end end
   TSBAstroluxReleaseSites=incoming
+  M.sitesReceived=true
  elseif command=='deletedSite'then
   local ticks=0
   local function audit()
@@ -109,17 +110,16 @@ end
 Events.OnServerCommand.Add(function(module,command,data)if module==M.channel then M.receive(command,data)end end)
 -- OnGameStart can precede the usable MP connection. Keep authoritative
 -- sites refreshed after joining, including changes made by another admin.
-local lastSitesRequest=0
 local function refreshSites()
  if not isClient() or not getSpecificPlayer(0) then return end
  local now=getTimestampMs()
- if now-lastSitesRequest<5000 then return end
- lastSitesRequest=now
+ if now-M.lastSitesRequest<(M.sitesReceived and 30000 or 3000) then return end
+ M.lastSitesRequest=now
  M.send('sites')
 end
-Events.OnGameStart.Add(function()lastSitesRequest=0;M.send('sites')end)
+Events.OnGameStart.Add(function()M.sitesReceived=false;M.lastSitesRequest=0;M.send('sites')end)
 Events.OnTick.Add(refreshSites)
-Events.OnDisconnect.Add(function()TSBAstroluxReleaseSites=nil;lastSitesRequest=0 end)
+Events.OnDisconnect.Add(function()TSBAstroluxReleaseSites=nil;M.sitesReceived=false;M.lastSitesRequest=0 end)
 function M.menuAllowed(index)
  if index~=0 or not Access.allowed(getSpecificPlayer(index))then return false end
  return isClient()or not require('AstroluxBayTest/TestWorld').enabled()
@@ -151,8 +151,8 @@ function M.addMenu(index,context,test)
  end)
  for _,entry in ipairs(nearby)do
   local r=entry.record;local id=r.id
-  local nearest=entry.distance==nearby[1].distance and 'Nearest — 'or ''
-  context:addOption('Delete Astrolux Tower — '..nearest..string.format('%.1f',entry.distance)..' Tiles ('..r.x..', '..r.y..')...',nil,function()M.send('reviewDelete',{id=id})end)
+  local nearest=entry.distance==nearby[1].distance and 'Nearest â€” 'or ''
+  context:addOption('Delete Astrolux Tower â€” '..nearest..string.format('%.1f',entry.distance)..' Tiles ('..r.x..', '..r.y..')...',nil,function()M.send('reviewDelete',{id=id})end)
  end
  return true
 end
