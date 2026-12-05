@@ -8,7 +8,8 @@ local tower={['Place Astrolux Tower...']=true,['Inspect Held Astrolux Placements
  ['Hide Tower Vehicle Images']=true,['Show Rear Tower Bays']=true,['Hide Rear Tower Bays']=true}
 local function group(name)
  if type(name)~='string' then return end
- if tower[name] or name:find('Delete Astrolux Tower',1,true)==1 then return 'Astrolux Tower' end
+ if tower[name] or name:find('Delete Astrolux Tower',1,true)==1
+  or name:find('Astrolux Car Cubes (',1,true)==1 then return 'Astrolux Tower' end
 end
 local function submenu(context,name)
  local option=context:getOptionFromName(name)
