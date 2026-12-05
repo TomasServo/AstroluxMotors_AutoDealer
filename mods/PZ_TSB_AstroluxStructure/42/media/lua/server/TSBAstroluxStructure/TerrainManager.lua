@@ -11,7 +11,9 @@ local function eligible(o,z)
  -- PZ's Kahlua environment exposes pairs, but not the standard Lua next global.
  for _ in pairs(o:getModData())do return false,'Owned or configured object'end
  if instanceof(o,'IsoWorldInventoryObject')then return false,'Player item'end
- if not(instanceof(o,'IsoTree')or o:getObjectName()=='IsoObject')then return false,'Special object: '..tostring(o:getObjectName())end
+ -- Native erosion names ordinary grass objects Grass instead of IsoObject.
+ local grass=o:getObjectName()=='Grass'and o:isGrassLike()
+ if not(instanceof(o,'IsoTree')or o:getObjectName()=='IsoObject'or grass)then return false,'Special object: '..tostring(o:getObjectName())end
  local s=o:getSprite()
  if not s or sprite(o)==''then return false,'Unknown object'end
  if s:getSpriteGrid()then return false,'Multi-tile object: move it intact'end

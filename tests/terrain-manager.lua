@@ -38,6 +38,7 @@ local function object(s,name)
  function o:getContainer()return nil end
  function o:getFluidContainer()return self.fluid end
  function o:getObjectName()return self.kind end
+ function o:isGrassLike()return self.name:find('e_newgrass_',1,true)==1 end
  function o:getObjectIndex()return self.index end
  s.objects[#s.objects+1]=o;return o
 end
@@ -57,6 +58,7 @@ assert(review().blocked==1,'Owned objects protected');fence.md={}
 fence.containers=1;assert(not review().token,'Empty containers protected');fence.containers=0
 fence.fluid={};assert(not review().token,'Fluid containers protected');fence.fluid=nil
 a=review();fence.fluid={water=10};assert(not M.execute(p,a.token));assert(removals==1);fence.fluid=nil
+fence.kind='Grass';fence.name='e_newgrass_1_29';assert(review().token,'Native erosion grass is eligible');fence.name='container';assert(not review().token,'Non-vegetation named Grass stays protected');fence.name='fencing_01_0'
 fence.kind='IsoWorldInventoryObject';assert(not review().token);fence.kind='IsoObject'
 fence.grid={};assert(not review().token,'Multi-tile furniture protected');fence.grid=nil
 sq.world={true};assert(not review().token);sq.world={}

@@ -5,6 +5,7 @@ local admin=true;local x=105
 local p={isDead=function()return false end,getAccessLevel=function()return admin and 'admin'or'none'end,getX=function()return x end,getY=function()return 105 end,getZ=function()return 0 end}
 getSpecificPlayer=function()return p end
 UIFont={Medium=1,Small=2}
+getTextManager=function()return{getFontHeight=function()return 28 end,MeasureStringX=function(_,font,text)return #text*15 end}end
 local panel;local buttons={};local list
 ISPanel={new=function()panel={children={},initialise=function()end,addToUIManager=function()end,removeFromUIManager=function(self)self.closed=true end,drawText=function()end,addChild=function(self,c)self.children[#self.children+1]=c end};return panel end,prerender=function()end}
 ISButton={new=function(_,x,y,w,h,title,parent,fn)local b={title=title,fn=fn,initialise=function()end,setEnable=function(self,v)self.enabled=v end,setTitle=function(self,v)self.title=v end};buttons[#buttons+1]=b;return b end}

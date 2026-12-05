@@ -51,6 +51,25 @@ function M.handle(p,command,args)
  M.last[actor]=now
  local ok,why=pcall(function()
   assert(Access.allowed(p),'Administrator access required')
+  if command=='terrainPlace'then
+   local terrain=require('TSBAstroluxStructure/TerrainManager')
+   local q=terrain.pending[actor]
+   assert(q and q.token==args.token and now<=q.expires,'Site review expired; inspect again')
+   local x,y=q.scan.x,q.scan.y
+   local floorOK,floorWhy=require('TSBAstroluxStructure/ReleaseFloor').preflight(x,y)
+   assert(floorOK,floorWhy)
+   local profile=require('TSBAstroluxStructure/DefaultFurnishings12')
+   local prepared,reason=require('AstroluxBayTest/ShowroomFurnishings12').prepare({x=x,y=y,replacementProfile=profile})
+   assert(prepared,reason)
+   -- One confirmed operation. Clearing revalidates the exact reviewed objects;
+   -- the ordinary builder then rechecks the cleared site before construction.
+   local cleared,why=terrain.execute(p,args.token)
+   assert(cleared,why)
+   M.serial=M.serial+1
+   local token=actor..':'..now..':'..M.serial
+   M.pending[actor]={token=token,x=x,y=y,expires=now+60000,profile=profile}
+   command='place';args={token=token}
+  end
   if command=='terrainReview'then
    local data,reason=require('TSBAstroluxStructure/TerrainManager').review(p,args.x,args.y)
    if data then reply(p,'terrainReview',data)else reply(p,'result',{ok=false,message=reason})end;return
