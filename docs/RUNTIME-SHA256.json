@@ -116,7 +116,7 @@
   "PZ_TSB_AstroluxStructure/42/media/lua/client/AstroluxDiagonalLab/NativeGlassFrames.lua": "c5729e215a9d2087fbf93974b040203c7cdeb41eb7935934b165045ffff593d8",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/AstroluxDiagonalLab/Overlay.lua": "9222beedcdadb2a9f85a8784a4a65f07208f9625b0fe78d3b2dc7ee77aba377c",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/AstroluxDiagonalLab/ShowroomPreview.lua": "c615faa16585af9d1c1f62c22262ac9b72725d613ace2f48d8d90beb74c90233",
-  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/AdminContextMenu.lua": "46e29a86c1043b539167245ce7dc913ccdc8dc6c83fe45b8bedf7ff9fece6a61",
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/AdminContextMenu.lua": "a36b1bdff047f15fcd24bf59ffaa2d58cdff0ecea1e399fdb0daa513c888230e",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/CeilingGridLighting.lua": "7e1b8b294082e2165b9b8cab8c35722ca6fe2fb69d7613e08059f8462896dd14",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/CeilingPickupPriority.lua": "8ee2c4437ed492a1e5a4528b05231dacc47c138a648693eb751b511c7b830166",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/CornerCabinetCollision.lua": "5ff2ec38bb56bf4497a92c877bc9c79a585c5c6d8172debd5d17f65dee645399",
@@ -141,7 +141,7 @@
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/PickupTrace.lua": "3afccd38297ca76e3b328adb47392e9d26787aed8838c3c18fb4f6c84c51534e",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/PillarDepthProbe.lua": "3595efb028e915fa0e2262368e9b835d6de7ae74388f7046f256f611b6697718",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/PillarDepthRegistration.lua": "755523f6aacf11133ac8eea667802b55e8ee2cf3082da105dca3e93ccf24ed32",
-  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/ReleaseClient.lua": "79a2798cbe4137716f8336238923258a82149e8260bd46a5b8459eb56ead2d95",
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/ReleaseClient.lua": "9a82a58654198699fd4104b6e31fae848c279128d67aa34f8d9a7b7cb07e941c",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/ReleaseLighting.lua": "161b062d067daa5ba3e344988011ae38c7370840c8fe44351abcfe85f2d2b74c",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/ReleaseNativeView.lua": "60f9f60cf85d5b2b8ab6748b46ba02435bc92acc117502987821a2987c5b93ed",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/ReleaseRecoveryPanel.lua": "320593015473f2e5dc216654ecfb1d92ac5e200b97143e9491b8549cc17d12f7",
@@ -449,6 +449,7 @@
   "PZ_TSB_AstroluxTestMap/common/media/maps/README.txt": "a8092939af0b1d4d67144eb17812e7436bc5be54d6571f205f256e938502251d",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/CarCubeMenu.lua": "71b39c5b2937230cb31e05484a33d8243624aa22e0c77fcaa3ecda884d86b6cc",
   "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/TerrainPanel.lua": "c1c269c9c98e012e21f5c76316f273ca13c314a7f40c7cd9c010a5e143218045",
-  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxStructure/TerrainManager.lua": "f98d7cc90980488cfa923b101f9de0e19d020f5efc5906788de0b72dc5f6ffaf",
-  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/TowerMapMarker.lua": "3ca1801be0da9fce34f72c45ea23941819412fc6f7da6366a40a90a4f3111264"
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxStructure/TerrainManager.lua": "8d208cf0fda537a4f7e4bc91614927509b1dd3674e49a7fe445a41a141b40762",
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/TowerMapMarker.lua": "3ca1801be0da9fce34f72c45ea23941819412fc6f7da6366a40a90a4f3111264",
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/TowerManager.lua": "9445cfa67a0b5ec0d0b33aae562c6d33ff12b803dc46273800c0f599b325b793"
 }

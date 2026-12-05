@@ -8,7 +8,8 @@ local function eligible(o,z)
  if z~=0 then return false,'Upper structure' end
  if o:getContainerCount()>0 or o:getContainer()then return false,'Container (protected even when empty)'end
  if o:getFluidContainer()then return false,'Fluid container (protected even when empty)'end
- if next(o:getModData())then return false,'Owned or configured object'end
+ -- PZ's Kahlua environment exposes pairs, but not the standard Lua next global.
+ for _ in pairs(o:getModData())do return false,'Owned or configured object'end
  if instanceof(o,'IsoWorldInventoryObject')then return false,'Player item'end
  if not(instanceof(o,'IsoTree')or o:getObjectName()=='IsoObject')then return false,'Special object: '..tostring(o:getObjectName())end
  local s=o:getSprite()

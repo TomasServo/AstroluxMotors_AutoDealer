@@ -44,8 +44,8 @@ local function cubeMenu(context,r)
  local option=assert(context:getOptionFromName('Astrolux Car Cubes ('..r.x..', '..r.y..')'),'Missing tower-specific cube menu')
  return assert(context:getSubMenu(option.subOption))
 end
-local probe=menu();assert(Client.addMenu(0,probe,true));assert(#probe.options==0 and #sent==0,'Probe cannot create options or send commands')
-local context=menu();assert(Client.addMenu(0,context,false))
+local probe=menu();assert(Client.addActions(0,probe,true));assert(#probe.options==0 and #sent==0,'Probe cannot create options or send commands')
+local context=menu();assert(Client.addActions(0,context,false))
 local a,b=cubeMenu(context,first),cubeMenu(context,second)
 assert(#a.options==2 and #b.options==2)
 assert(a.options[1].name=='Add North-Facing Car Cubes (3)'and a.options[2].name=='Add West-Facing Car Cubes (3)')
@@ -57,15 +57,15 @@ for _,v in ipairs({{a,1,'first','north',true},{a,2,'first','west',true},{b,1,'se
  assert(args.id==v[3]and args.setting=='carCubes'and args.edge==v[4]and args.enabled==v[5],'Callback changed tower, direction or desired state')
 end
 assert(first.northCarCubesEnabled==nil and second.westCarCubesEnabled==true,'Client must await authoritative state')
-local count=#context.options;Client.addMenu(0,context,false);assert(#context.options==count,'Dual menu hooks must not duplicate controls')
+local count=#context.options;Client.addActions(0,context,false);assert(#context.options==count,'Dual menu hooks must not duplicate controls')
 -- Reusing a stale Add menu sends the same desired state rather than toggling.
 first.northCarCubesEnabled=true;a.options[1].onSelect();assert(sent[#sent].args.enabled==true)
-local fresh=menu();Client.addMenu(0,fresh,false)
+local fresh=menu();Client.addActions(0,fresh,false)
 assert(cubeMenu(fresh,first).options[1].name=='Remove North-Facing Car Cubes (3)')
 local before=#sent;admin=false;a.options[1].onSelect();assert(#sent==before,'Old callbacks cannot bypass revoked admin access')
-local denied=menu();assert(not Client.addMenu(0,denied,false));assert(#denied.options==0)
-admin=true;dead=true;assert(not Client.addMenu(0,menu(),false));dead=false
-assert(not Client.addMenu(1,menu(),false),'Menu must obey existing primary-player contract')
+local denied=menu();assert(not Client.addActions(0,denied,false));assert(#denied.options==0)
+admin=true;dead=true;assert(not Client.addActions(0,menu(),false));dead=false
+assert(not Client.addActions(1,menu(),false),'Menu must obey existing primary-player contract')
 local Cubes=require 'TSBAstroluxStructure/CarCubeMenu'
 for _,r in ipairs({{id='held',x=100,y=100,status='hold',releaseTower=1},{id='old',x=100,y=100,status='ready'}})do
  local c=menu();assert(not Cubes.add(player,c,r));assert(#c.options==0)
@@ -74,14 +74,14 @@ z=1;assert(not Cubes.add(player,menu(),first));z=0
 x=116;assert(not Cubes.add(player,menu(),first));x=115
 y=116;assert(not Cubes.add(player,menu(),first));y=106
 client=false;admin=false
-local sp=menu();assert(Client.addMenu(0,sp,false));assert(#cubeMenu(sp,first).options==2,'SP owner needs no debug or admin account')
+local sp=menu();assert(Client.addActions(0,sp,false));assert(#cubeMenu(sp,first).options==2,'SP owner needs no debug or admin account')
 testWorld=true
-local demoProbe=menu();assert(Client.addMenu(0,demoProbe,true));assert(#demoProbe.options==0)
-local demo=menu();assert(Client.addMenu(0,demo,false))
+local demoProbe=menu();assert(Client.addActions(0,demoProbe,true));assert(#demoProbe.options==0)
+local demo=menu();assert(Client.addActions(0,demo,false))
 assert(#demo.options==2 and #cubeMenu(demo,first).options==2 and #cubeMenu(demo,second).options==2)
 assert(not demo:getOptionFromName('Place Astrolux Tower...')and not demo:getOptionFromName('Inspect Held Astrolux Placements'),
  'Bundled demo must gain only cube controls, retaining existing construction restrictions')
-local size=#demo.options;Client.addMenu(0,demo,false);assert(#demo.options==size,'Dual demo hooks cannot duplicate cube controls')
+local size=#demo.options;Client.addActions(0,demo,false);assert(#demo.options==size,'Dual demo hooks cannot duplicate cube controls')
 testWorld=false
 client=true;admin=true
 
@@ -142,3 +142,7 @@ now=33000;refreshSites();assert(#sent==2)
 disconnect();assert(not Client.sitesReceived and Client.lastSitesRequest==0)
 now=36000;refreshSites();assert(#sent==3)
 print('PASS: deployed three-second initial and thirty-second acknowledged refresh, reconnect reset')
+
+admin=true;dead=false;client=true
+local unified=menu();assert(Client.addMenu(0,unified,false));assert(#unified.options==1 and unified.options[1].name=='Manage Astrolux Tower...')
+Client.addMenu(0,unified,false);assert(#unified.options==1)

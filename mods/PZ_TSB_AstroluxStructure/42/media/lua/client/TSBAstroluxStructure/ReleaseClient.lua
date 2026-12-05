@@ -128,7 +128,7 @@ function M.menuAllowed(index)
  if index~=0 or not Access.allowed(getSpecificPlayer(index))then return false end
  return isClient()or not require('AstroluxBayTest/TestWorld').enabled()
 end
-function M.addMenu(index,context,test)
+function M.addActions(index,context,test)
  local cubes=require('TSBAstroluxStructure/CarCubeMenu').fill(index,context,test)
  if not M.menuAllowed(index)then return cubes end
  if test then return true end
@@ -160,6 +160,13 @@ function M.addMenu(index,context,test)
   local nearest=entry.distance==nearby[1].distance and 'Nearest â€” 'or ''
   context:addOption('Delete Astrolux Tower â€” '..nearest..string.format('%.1f',entry.distance)..' Tiles ('..r.x..', '..r.y..')...',nil,function()M.send('reviewDelete',{id=id})end)
  end
+ return true
+end
+function M.addMenu(index,context,test)
+ if not M.menuAllowed(index)then return require('TSBAstroluxStructure/CarCubeMenu').fill(index,context,test)end
+ if test then return true end
+ for _,option in ipairs(context.options or {})do if option.name=='Manage Astrolux Tower...'then return true end end
+ context:addOption('Manage Astrolux Tower...',nil,function()require('TSBAstroluxStructure/TowerManager').open()end)
  return true
 end
 Events.OnFillWorldObjectContextMenu.Add(function(index,context,objects,test)

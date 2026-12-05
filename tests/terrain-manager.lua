@@ -46,6 +46,7 @@ for _,s in pairs(squares)do s.floor=object(s,'floor')end
 local cell={getGridSquare=function(_,x,y,z)if z==0 then return squares[x..':'..y]end end,getVehicles=function()return list(vehicles)end}
 function getCell()return cell end
 local M=require 'TSBAstroluxStructure/TerrainManager'
+next=nil -- Native Kahlua lacks this standard Lua global.
 local sq=squares['100:100'];local fence=object(sq)
 local function review()now=now+300;return assert(M.review(p,100,100))end
 local a=review();assert(a.clearable==1 and a.blocked==0 and a.token and removals==0)

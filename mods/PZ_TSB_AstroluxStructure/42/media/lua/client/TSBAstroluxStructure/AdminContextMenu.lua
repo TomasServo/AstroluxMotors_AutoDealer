@@ -3,7 +3,7 @@ require 'ISUI/ISWorldObjectContextMenu'
 require 'ISUI/ISInventoryPaneContextMenu'
 local M={}
 local groups={'Astrolux Tower'}
-local tower={['Astrolux Terrain Manager...']=true,['Place Astrolux Tower...']=true,['Inspect Held Astrolux Placements']=true,
+local tower={['Manage Astrolux Tower...']=true,['Astrolux Terrain Manager...']=true,['Place Astrolux Tower...']=true,['Inspect Held Astrolux Placements']=true,
  ['Measure Tower Drawing (120 frames)']=true,['Show Tower Vehicle Images']=true,
  ['Hide Tower Vehicle Images']=true,['Show Rear Tower Bays']=true,['Hide Rear Tower Bays']=true}
 local function group(name)
