@@ -11,9 +11,9 @@ local function eligible(o,z)
  -- PZ's Kahlua environment exposes pairs, but not the standard Lua next global.
  for _ in pairs(o:getModData())do return false,'Owned or configured object'end
  if instanceof(o,'IsoWorldInventoryObject')then return false,'Player item'end
- -- Native erosion gives these ground plants display names, not class names.
- local name=o:getObjectName()
- local grass=(name=='Grass'or name=='Generic'or name=='Fern')and o:isGrassLike()
+ -- Native erosion uses botanical display names (for example Wild Ginger).
+ -- Classify ground vegetation by the engine's sprite predicate, not its label.
+ local grass=o:isGrassLike()
  if not(instanceof(o,'IsoTree')or o:getObjectName()=='IsoObject'or grass)then return false,'Special object: '..tostring(o:getObjectName())end
  local s=o:getSprite()
  if not s or sprite(o)==''then return false,'Unknown object'end

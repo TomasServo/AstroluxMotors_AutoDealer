@@ -38,7 +38,7 @@ local function object(s,name)
  function o:getContainer()return nil end
  function o:getFluidContainer()return self.fluid end
  function o:getObjectName()return self.kind end
- function o:isGrassLike()return self.name:find('e_newgrass_',1,true)==1 or self.name:find('d_generic_1_',1,true)==1 end
+ function o:isGrassLike()return self.name:find('e_newgrass_',1,true)==1 or self.name:find('d_generic_1_',1,true)==1 or self.name:find('d_plants_',1,true)==1 end
  function o:getObjectIndex()return self.index end
  s.objects[#s.objects+1]=o;return o
 end
@@ -61,6 +61,16 @@ a=review();fence.fluid={water=10};assert(not M.execute(p,a.token));assert(remova
 fence.kind='Grass';fence.name='e_newgrass_1_29';assert(review().token,'Native erosion grass is eligible');fence.name='container';assert(not review().token,'Non-vegetation named Grass stays protected');fence.name='fencing_01_0'
 for _,kind in ipairs({'Generic','Fern'})do fence.kind=kind;fence.name='d_generic_1_54';assert(review().token,'Native ground plant eligible');fence.md.owner='player';assert(not review().token);fence.md={};fence.name='container';assert(not review().token,'Plant name alone is insufficient')end;fence.name='fencing_01_0'
 fence.kind='IsoWorldInventoryObject';assert(not review().token);fence.kind='IsoObject'
+for _,kind in ipairs({'Wild Ginger','Unknown botanical label'})do
+ fence.kind=kind;fence.name='d_plants_1_50';assert(review().token,'Native vegetation does not depend on display name')
+ fence.containers=1;assert(not review().token);fence.containers=0
+ fence.fluid={};assert(not review().token);fence.fluid=nil
+ fence.md.owner='player';assert(not review().token);fence.md={}
+ fence.grid={};assert(not review().token);fence.grid=nil
+ fence.name='not_ground_vegetation';assert(not review().token)
+end
+fence.kind='IsoWorldInventoryObject';fence.name='d_plants_1_50';assert(not review().token,'Dropped plant items remain protected')
+fence.kind='IsoObject';fence.name='fencing_01_0'
 fence.grid={};assert(not review().token,'Multi-tile furniture protected');fence.grid=nil
 sq.world={true};assert(not review().token);sq.world={}
 sq.moving={p};assert(not review().token);sq.moving={}
