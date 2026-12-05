@@ -29,6 +29,8 @@ Fresh placement, all four corners and entrances, furniture access, both couches,
 
 ## Development and integration
 
+The current development candidate adds independent per-tower **Add / Remove North-Facing Car Cubes** and **Add / Remove West-Facing Car Cubes** controls. Each direction controls its three existing decorative bays and saves through the server. See the [feature, validation and Astra integration notes](docs/REAR-CAR-CUBES-20261205.md). This candidate has passed offline regression checks and still requires native-game acceptance; it does not change the published 0.9 Beta release.
+
 Run `npm install`, then `npm test`, or set `TSB_LUA_CLI` to an existing Fengari CLI. Runtime bytes are preserved by `.gitattributes`. The hash manifest is in `docs/RUNTIME-SHA256.json`.
 
 Banking is optional; cash works independently. See the main mod's `README-ADMIN-BANKING.txt` for supported integration details. This release does not claim migration of orders or balances from retired dealership implementations.

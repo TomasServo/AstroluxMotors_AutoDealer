@@ -40,6 +40,19 @@ assert(child.parent==category and category:getSubMenu(category.options[2].subOpt
 M.fill(0,root,{});assert(#root.options==3 and #admin.options==2 and #category.options==2)
 local absent=menu();absent:addOption(labels[1]);M.fill(0,absent,{});assert(#absent.options==1 and absent.options[1].name=='TSB Admin')
 local none=menu();none:addOption('Walk to');M.fill(0,none,{});assert(#none.options==1)
+if label=='Astrolux Tower'then
+ local cubes=menu();local op=cubes:addOption('Astrolux Car Cubes (100, 200)')
+ local child=ISContextMenu:getNew(cubes);cubes:addSubMenu(op,child)
+ local action=child:addOption('Add North-Facing Car Cubes (3)',owner,callback)
+ action.toolTip=tip
+ M.fill(0,cubes,{})
+ local rootMenu=cubes:getSubMenu(assert(cubes:getOptionFromName('TSB Admin')).subOption)
+ local towerMenu=rootMenu:getSubMenu(assert(rootMenu:getOptionFromName('Astrolux Tower')).subOption)
+ local moved=towerMenu:getSubMenu(assert(towerMenu:getOptionFromName('Astrolux Car Cubes (100, 200)')).subOption)
+ assert(moved==child and child.parent==towerMenu and child.options[1]==action)
+ assert(action.onSelect==callback and action.target==owner and action.toolTip==tip and called==0)
+ M.fill(0,cubes,{});assert(#towerMenu.options==1 and #child.options==1,'Cube menu must not duplicate during final regrouping')
+end
 local result
 ISWorldObjectContextMenu.createMenu=function()return result end
 ISInventoryPaneContextMenu.createMenu=function()return result end
@@ -64,4 +77,4 @@ end
 result=true;assert(ISWorldObjectContextMenu.createMenu(0)==true)
 result=menu();result:addOption(labels[1]);ISInventoryPaneContextMenu.createMenu(0);assert(result.options[1].name=='TSB Admin')
 result=menu();result:addOption(labels[1]);ISInventoryPaneContextMenu.createMenuNoItems(0);assert(result.options[1].name=='TSB Admin')
-print('Service menu grouping passed: '..label..' owns its admin menu; callbacks, parameters, permissions, nested parents, native pooling and nonadmin behavior preserved')
+print('PASS: service menu grouping: '..label..' owns its admin menu; callbacks, parameters, permissions, nested parents, native pooling and nonadmin behavior preserved')

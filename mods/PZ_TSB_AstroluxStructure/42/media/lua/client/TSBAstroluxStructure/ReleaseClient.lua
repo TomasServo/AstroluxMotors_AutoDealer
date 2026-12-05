@@ -125,7 +125,8 @@ function M.menuAllowed(index)
  return isClient()or not require('AstroluxBayTest/TestWorld').enabled()
 end
 function M.addMenu(index,context,test)
- if not M.menuAllowed(index)then return false end
+ local cubes=require('TSBAstroluxStructure/CarCubeMenu').fill(index,context,test)
+ if not M.menuAllowed(index)then return cubes end
  if test then return true end
  -- Both the legacy event and native world-menu element may run for one click.
  for _,option in ipairs(context.options or {})do
