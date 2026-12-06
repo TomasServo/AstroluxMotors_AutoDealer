@@ -1,3 +1,4 @@
+local UIFont=require 'TSBAstroluxVend/MenuFonts'
 local Access=require 'TSBAstroluxVend/AdminAccess'
 require 'RadioCom/ISUIRadio/ISSliderPanel'
 local Preview=require 'TSBAstroluxVend/Preview'
@@ -7,6 +8,7 @@ local TradeSelection=require 'TSBAstroluxVend/TradeSelection'
 local PersonalAudio=require 'TSBAstroluxVend/PersonalAudioPanel'
 local U={}
 function U.install(Panel,request,send,Client)
+ UIFont.bind(Panel)
  function Panel:selectZone(editSaved)
   local s=self
   if not s.adminPricing or not Access.allowed(s.player)then s.message='Administrator access required.';return end
@@ -23,9 +25,9 @@ function U.install(Panel,request,send,Client)
  end
  function Panel:createChildren()
   ISPanel.createChildren(self);self.brandLogo=getTexture('media/textures/TSBAstroluxMenuLogo.png');self.groups={vehicles={},equipment={},trade={},zone={},personal={},common={}};self.equipmentControls={};self.equipmentRows={};self.equipmentSelection={}
-  local function widget(group,w)w:initialise();self:addChild(w);self.groups[group][#self.groups[group]+1]=w;return w end
-  local function button(group,x,y,w,label,fn)return widget(group,ISButton:new(x,y,w,28,label,self,fn))end
-  local function tab(x,label,name,width)local b=ISButton:new(x,60,width or 125,28,label,self,function(s)if name=='admin'then s:updateAdmin(s.adminPricing)end;s:showTab(name)end);b:initialise();if name=='zone' or name=='admin'then b.backgroundColor={r=0,g=136/255,b=240/255,a=1};b.backgroundColorMouseOver={r=0,g=160/255,b=1,a=1};b.borderColor={r=0,g=240/255,b=248/255,a=1}end;self:addChild(b);return b end
+  local function widget(group,w)UIFont.control(w);w:initialise();self:addChild(w);self.groups[group][#self.groups[group]+1]=w;return w end
+  local function button(group,x,y,w,label,fn)return widget(group,UIFont.button(x,y,w,28,label,self,fn))end
+  local function tab(x,label,name,width)local b=UIFont.button(x,60,width or 125,28,label,self,function(s)if name=='admin'then s:updateAdmin(s.adminPricing)end;s:showTab(name)end);b:initialise();if name=='zone' or name=='admin'then b.backgroundColor={r=0,g=136/255,b=240/255,a=1};b.backgroundColorMouseOver={r=0,g=160/255,b=1,a=1};b.borderColor={r=0,g=240/255,b=248/255,a=1}end;self:addChild(b);return b end
   tab(20,'Vehicles','vehicles');tab(155,'Accessories','equipment');tab(290,'Trade-Ins','trade');tab(425,'Settings','personal',110);self.zoneButton=tab(545,'Delivery Zone','zone');self.zoneButton:setVisible(false);self.zoneButton:setVisible(false);self.adminButton=tab(680,'Admin','admin');self.adminButton:setVisible(false)
   local cashItem=getScriptManager():getItem('Base.Money')
   self.cashBalanceIcon=cashItem and cashItem:getNormalTexture() or getTexture('Item_Money_Stack')
@@ -129,7 +131,7 @@ function U.install(Panel,request,send,Client)
   self.scene=ISUI3DScene:new(500,105,460,340);self.scene:initialise();self.scene:instantiate();self:addChild(self.scene)
   self.preview=Preview.new(self.scene);self.preview.enabled=Client.previewEnabled~=false
   button('common',500,510,220,'Toggle 3D Preview',function(s)s.preview.enabled=not s.preview.enabled;Client.previewEnabled=s.preview.enabled;s:updatePreview()end)
-  button('common',730,510,230,'Reset Preview / Fit Vehicle',function(s)s.preview:clear();s:updatePreview()end)
+  button('common',730,510,230,'Reset / Fit Vehicle',function(s)s.preview:clear();s:updatePreview()end)
   self.getQuote=button('common',20,640,440,'Get Price Quote',function(s)request(s,'quote')end)
   self.confirm=button('common',500,640,460,'Confirm Purchase',function(s)
    -- Local UI feedback only; audio failure must never interrupt purchasing.
@@ -140,7 +142,7 @@ function U.install(Panel,request,send,Client)
   self.confirm:setBackgroundColorMouseOverRGBA(0.12,0.52,0.18,1)
   self.confirm:setBorderRGBA(0.25,0.75,0.32,1)
   self.confirm:setEnable(false)
-  local close=ISButton:new(20,700,940,28,'Close',self,function(s)s:close()end);close:initialise();self:addChild(close)
+  local close=UIFont.button(20,700,940,28,'Close',self,function(s)s:close()end);close:initialise();self:addChild(close)
   self:showTab('vehicles')
  end
  function Panel:showTab(tab)
@@ -368,7 +370,7 @@ function U.install(Panel,request,send,Client)
     local configuration=self:getConfiguration() and self:effectiveOffer()
     if configuration then self:drawText('Selected variant: $'..configuration.price..' before paint/accessories',20,435,0.8,0.8,0.8,1,UIFont.Small)end
    end
-   local status=self.preview.loaded and '3D model: factory appearance; accessories may differ.' or (self.preview.status or '')
+   local status=self.preview.loaded and 'Factory preview; accessories may differ.' or (self.preview.status or '')
    self:drawText(status,500,455,0.8,0.8,0.8,1,UIFont.Small)
    require('TSBAstroluxVend/PaintSwatch').draw(self,self.paintOptions and self.paintOptions[self.paint.selected])
   end

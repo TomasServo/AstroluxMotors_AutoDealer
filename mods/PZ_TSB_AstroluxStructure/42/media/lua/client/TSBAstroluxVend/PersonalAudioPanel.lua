@@ -1,3 +1,4 @@
+local UIFont=require 'TSBAstroluxVend/MenuFonts'
 require 'ISUI/ISComboBox'
 require 'ISUI/ISPanel'
 require 'ISUI/ISTickBox'
@@ -7,6 +8,7 @@ local Prefs=require 'TSBAstroluxVend/PersonalAudioSettings'
 local Audio=require 'TSBAstroluxVend/AudioSettings'
 local Reporting=require 'TSBAstroluxVend/ReportingLink'
 local A=ISPanel:derive('TSBAstroluxPersonalAudio')
+UIFont.bind(A)
 function A:createChildren()
  ISPanel.createChildren(self);self.pending={};self.sliders={};self.mutes={}
  for i,row in ipairs({{key='purchaseVolume',mute='mutePurchase',label='Mute Purchase Button / Trade-In Sound'},
@@ -28,12 +30,12 @@ function A:createChildren()
  end
  self.track=ISComboBox:new(210,295,350,28,self,function(p)if p.ready then p.pending.musicTrack=p.track.selected-1;p:save()end end)
  self.track:initialise();self.track:addOption('World Default');self.track:addOption('Lounge');self.track:addOption('Elevator');self:addChild(self.track)
- local reset=ISButton:new(10,350,350,28,'Reset Audio Defaults',self,function(p)
+ local reset=UIFont.button(10,350,350,28,'Reset Audio Defaults',self,function(p)
   if Prefs.save(p.player,{})then p.pending={};p.due=nil;p:refresh();Audio.refreshPurchase(p.player)
   else p.message='Could not save personal audio preferences.'end
  end)
  reset:initialise();self:addChild(reset)
- self.reportButton=ISButton:new(410,342,510,48,'REPORT A BUG / SEND FEEDBACK',self,function(p)Reporting.open(p.player)end)
+ self.reportButton=UIFont.button(410,342,510,48,'REPORT A BUG / SEND FEEDBACK',self,function(p)Reporting.open(p.player)end)
  self.reportButton:initialise()
  self.reportButton.backgroundColor={r=0,g=0.42,b=0.58,a=1}
  self.reportButton.backgroundColorMouseOver={r=0,g=0.62,b=0.78,a=1}

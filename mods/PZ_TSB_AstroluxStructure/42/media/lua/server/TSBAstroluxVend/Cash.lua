@@ -1,9 +1,12 @@
 local Amount=require 'TSBAstroluxVend/Amount'
+local CashAdapters=require 'TSBAstroluxVend/CashAdapters'
 -- Standalone vanilla currency. Native UnpackMoneyBundle yields 100 Base.Money.
 local Cash={values={['Base.Money']=1,['Base.MoneyBundle']=100}}
 local function fail(message)error(message,0)end
 function Cash.collect(player)
     if not player or player:isDead() then fail('Buyer is unavailable.')end
+    local handled,bills,bundles,total=CashAdapters.collect(player)
+    if handled then return bills,bundles,total end
     local bills,bundles,total,visited={},{},0,{}
     local function walk(container)
         if visited[container] then return end;visited[container]=true
@@ -33,7 +36,7 @@ function Cash.new(db,adapter)
         if previous and (previous.status=='hold' or previous.status=='processing')then fail('Cash payment is on hold for administrator inspection.')end
         if previous and previous.receipt==receipt and previous.status=='committed' then fail('Payment already committed.')end
         local bills,bundles,total=Cash.collect(player)
-        if total<amount then fail('Insufficient carried cash: $'..total..' available; $'..amount..' required. Favorite/equipped cash is excluded.')end
+        if total<amount then fail('Insufficient carried cash: $'..total..' available; $'..amount..' required. Only cash eligible under the active economy can be spent.')end
         local selected={};local remaining=amount
         local bundleCount=math.min(#bundles,math.floor(remaining/100))
         for i=1,bundleCount do selected[#selected+1]=bundles[i];remaining=remaining-100 end

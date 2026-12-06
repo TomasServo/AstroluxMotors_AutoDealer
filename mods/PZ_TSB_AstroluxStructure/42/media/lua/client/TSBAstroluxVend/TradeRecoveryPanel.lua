@@ -1,3 +1,4 @@
+local UIFont=require 'TSBAstroluxVend/MenuFonts'
 require 'ISUI/ISRichTextPanel'
 require 'ISUI/ISModalRichText'
 local M={}

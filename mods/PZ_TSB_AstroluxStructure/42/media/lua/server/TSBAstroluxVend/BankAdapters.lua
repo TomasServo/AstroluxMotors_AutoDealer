@@ -27,7 +27,16 @@ R.register('tsb',{
   local bank=SpacebarEconomyServer
   return bank~=nil and bank.autoVendBridgeVersion==1 and type(bank.serviceBalance)=='function' and type(bank.chargeService)=='function'
  end,
- balance=function(actor)return SpacebarEconomyServer.serviceBalance(actor)end,
+ balance=function(actor,player)
+  local bank=SpacebarEconomyServer
+  local balance=bank.serviceBalance(actor)
+  if player and type(bank.vendingAccountBalance)=='function' then
+   local current,exists=bank.vendingAccountBalance(player)
+   assert(exists,'No TSB bank account. Open an account at an ATM first.')
+   assert(current==balance,'TSB bank balance changed. Refresh before purchasing.')
+  end
+  return balance
+ end,
  charge=function(actor,amount,receipt,apply)
   return SpacebarEconomyServer.chargeService(actor,amount,receipt,apply,'vehiclePurchase')
  end,

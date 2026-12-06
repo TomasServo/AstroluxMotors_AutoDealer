@@ -1,3 +1,4 @@
+local UIFont=require 'TSBAstroluxVend/MenuFonts'
 -- Selection feedback only: never changes vehicle scripts or purchase data.
 local M={}
 function M.rgb(paint)
