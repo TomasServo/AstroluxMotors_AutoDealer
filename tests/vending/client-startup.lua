@@ -57,7 +57,7 @@ function getPlayerScreenWidth() return 1920 end
 function getPlayerScreenHeight() return 1080 end
 Keyboard={KEY_ESCAPE=27};UIFont={Small=1}
 function addAreaHighlightForPlayer() end
-local player={getPlayerNum=function() return 0 end,Say=function() end}
+local player={getAccessLevel=function() return 'admin' end,getPlayerNum=function() return 0 end,Say=function() end}
 local completed
 local cursor=Cursor:start(player,'E',function(...) completed={...} end)
 sx,sy=50,70;assert(cursor:onMouseDown())

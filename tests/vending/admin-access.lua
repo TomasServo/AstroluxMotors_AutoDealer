@@ -16,3 +16,18 @@ client=false;server=true;assert(not A.allowed(player),'debug server does not ele
 level='admin';assert(A.allowed(player),'server administrator allowed')
 assert(not A.allowed(nil))
 print('PASS: Lua syntax; non-debug/debug single player; multiplayer admin, moderator and client-debug boundaries; nil player denied')
+
+-- Replies must hide admin controls and revoke an already-open admin tab.
+package.loaded['TSBAstroluxVend/AdminAccess']=A
+local Tabs=dofile(base..'client/TSBAstroluxVend/AdminTabs.lua')
+local shown={}
+local panel={player=player,activeTab='admin',adminButton={setVisible=function(_,v)shown.admin=v end},zoneButton={setVisible=function(_,v)shown.zone=v end},showTab=function(self,name)self.activeTab=name end}
+local settings={price=10}
+assert(Tabs.apply(panel,{adminAllowed=true,adminPricing=settings})==settings)
+assert(shown.admin and shown.zone)
+assert(Tabs.apply(panel,{adminAllowed=false,adminPricing=settings})==nil)
+assert(not shown.admin and not shown.zone and panel.activeTab=='vehicles')
+level='None';panel.activeTab='zone'
+assert(Tabs.apply(panel,{adminAllowed=true,adminPricing=settings})==nil)
+assert(panel.activeTab=='vehicles' and not shown.admin and not shown.zone)
+print('PASS server denial and local privilege revocation remove admin tabs and settings')

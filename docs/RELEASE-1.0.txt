@@ -1,0 +1,26 @@
+Astrolux Motors Auto Dealer 1.0
+
+Public package keeps the 0.9 tile registrations, tileset ordering and sprite indices.
+Verified directly against Workshop item3830365909: both registration lists and all18
+tile-definition files are byte-identical. Historical TestMap mod remains included.
+Native Kahlua compatibility, administrator privilege revocation, catalog retries,
+glass refresh and grouped admin context menus are improved.
+AutoVendor is the sole ceiling-controller owner; Environment no longer duplicates it.
+Immediate purchase/funds preflight and newer 0.9 geometry/security behavior retained.
+
+Validation: 31 Lua regression suites and runtime syntax checks passed.
+Native 1.0 integration acceptance is pending. Planned native checks use the TSB
+integration package (separate tile registrations).
+Multiplayer remains experimental; simultaneous multiuser tests are deferred.
+No new acceptance claim for the historical single-player demo or canonical-ID native runtime.
+
+Two package variants are deliberately NOT interchangeable on existing saves.
+Workshop/public: canonical 7994/7995/7996 registrations.
+TSB integration: GroundPillar8010, DiagonalPillar8011, OctagonFloor8012.
+All Lua, scripts, textures and tile bytes are identical across these variants.
+The public package is incompatible with conflicting Environment registrations.
+TSB servers must keep the local integration package and must not substitute the
+Workshop package into an existing integration world. No automatic migration.
+
+Known inherited limitations: native furniture fading, faint diagonal pavement shading,
+single-player-only diagonal/corner movement guards, deferred Steam overlay integration.

@@ -1,5 +1,5 @@
 -- Native fixtures own emission, electricity, bulbs, pickup and synchronization.
--- Both products ship this identical module; load exactly one set of handlers.
+-- AutoVendor owns this controller; legacy Living fixtures remain supported.
 if TSBCeilingLights then return TSBCeilingLights end
 local M={key='TSBCeilingLightsV1'}
 TSBCeilingLights=M
@@ -50,7 +50,7 @@ function M.refresh(o)
  -- Keep the diffuser's RGB ratio; ordinary portable panels retain their output.
  local tag=o:getModData().TSBAstroluxCeilingV1
  if type(tag)=='string' and tag:match('^panel[1-5]$') then
-  color={color[1]*1.65,color[2]*1.65,color[3]*1.65}
+  color={color[1]*1.5,color[2]*1.5,color[3]*1.5}
  end
  local changed=false
  if math.abs(o:getPrimaryR()-color[1])>0.001 then o:setPrimaryR(color[1]);changed=true end

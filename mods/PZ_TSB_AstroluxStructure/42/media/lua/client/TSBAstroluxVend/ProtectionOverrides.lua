@@ -6,6 +6,10 @@ local Registry=require 'TSBAstroluxVend/VehicleAdapters'
 local M={}
 local installed={}
 local fractions=setmetatable({},{__mode='k'})
+local function empty(t)
+ for _ in pairs(t)do return false end
+ return true
+end
 local function rules(vehicle)
  local wear,protection={},{}
  if not Buffs.enabled()then return wear,protection end
@@ -32,7 +36,7 @@ end
 function M.wrap(original,armor)
  return function(player,vehicle)
   local wear,protection=rules(vehicle)
-  if not next(wear) and not next(protection)then return original(player,vehicle)end
+  if empty(wear) and empty(protection)then return original(player,vehicle)end
   local setter=armor.setPartCondition
   if type(setter)~='function'then return original(player,vehicle)end
   local baselines={}

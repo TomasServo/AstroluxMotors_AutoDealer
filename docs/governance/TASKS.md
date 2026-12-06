@@ -32,3 +32,22 @@ Review this governance PR and report its exact head, findings, checks, and limit
 - Next permitted action and approval needed:
 
 States: Proposed, Approved, In Progress, Review, Blocked, Frozen, Accepted, Merged, Deployed, Superseded. Report at start, material blocker, handoff, and completion. Planning-PR state and implementation state are separate.
+
+
+## AutoVendor 1.0 — 2026-12-02
+
+Owner: Codex /root. Independent reviewer: /root/individual_menu_review.
+Branch: release/autovendor-1.0; base db9001f.
+Verified local checkout: C:/Users/heroe/Documents/Codex/Projects/Astrolux-AutoVendor-1.0-20261202.
+Authority: user Nov 2 lifted the blanket development freeze; current user explicitly requests AutoVendor 1.0 on GitHub and Workshop. Workshop authorization applies only to AutoVendor.
+User subsequently directs removal of the duplicate Environment ceiling controller, retaining it in AutoVendor.
+State: In Progress. Preserve public 0.9 runtime features; backport native Kahlua and admin-revocation fixes. Preserve published default prices (400/600/1000); installed dev prices differ and this release does not authorize a pricing redesign.
+Publication gate: existing 0.9 tile IDs conflict with Environment, whereas existing dev saves use remapped IDs. No verified public-save migration exists yet. Do not tag/upload 1.0 or silently count this as passed.
+Existing public Workshop item: 3830365909, Astrolux Motors Auto Dealer by TomasServo; observed 0.9 Beta.
+Testing: use only the existing PZ_Dev_Vanilla server and matched client. Do not create test worlds. Multiuser testing remains deferred.
+
+### Release resolution
+
+Keep two explicit artifacts: public unchanged0.9 IDs, and existing TSB integration8010/8011/8012 IDs. Direct anonymous download of Workshop item3830365909 confirms both public registration lists and all18 tile-definition files are unchanged; see PUBLIC-TILE-UPGRADE-1.0.json. This resolves public sprite-ID upgrade safety without migration. It does not make the public artifact compatible with the current Environment registrations. The local TSB integration artifact stays outside Steam-managed directories. Never swap variants on existing saves. Packaging verifies only two mod.info files differ.
+
+User additionally requests removal of TSB_SaveRecovery01. Dev package disabled and archived; client join exposed retained Base.LS_Microphone dictionary requirement. Existing Core static compatibility definitions prepared for coordinated installation, preserving dictionary IDs without restoring the recovery mod. Hue/BBS chat owns shared dev/client controls until its user-authorized test completes; AutoVendor native acceptance follows.

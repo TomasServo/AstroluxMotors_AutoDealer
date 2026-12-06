@@ -11,7 +11,8 @@ function M.snapshot()
  local out={}
  for _,r in ipairs(Records.all())do if r.releaseTower then
   out[#out+1]={id=r.id,x=r.x,y=r.y,status=r.status,combinedSize=12,releaseTower=1,slidingDoorsRevision=r.slidingDoorsRevision,
-   closedEntrances=r.closedEntrances or {},coffeeRestockEnabled=r.coffeeRestockEnabled,automaticDoorsEnabled=r.automaticDoorsEnabled,displayOutfitsLocked=r.displayOutfitsLocked}
+   closedEntrances=r.closedEntrances or {},coffeeRestockEnabled=r.coffeeRestockEnabled,automaticDoorsEnabled=r.automaticDoorsEnabled,displayOutfitsLocked=r.displayOutfitsLocked,
+   northCarCubesEnabled=r.northCarCubesEnabled==true,westCarCubesEnabled=r.westCarCubesEnabled==true}
  end end
  return {records=out}
 end
@@ -50,7 +51,32 @@ function M.handle(p,command,args)
  M.last[actor]=now
  local ok,why=pcall(function()
   assert(Access.allowed(p),'Administrator access required')
-  if command=='reviewDeleteNearby'then
+  if command=='terrainPlace'then
+   local terrain=require('TSBAstroluxStructure/TerrainManager')
+   local q=terrain.pending[actor]
+   assert(q and q.token==args.token and now<=q.expires,'Site review expired; inspect again')
+   local x,y=q.scan.x,q.scan.y
+   local floorOK,floorWhy=require('TSBAstroluxStructure/ReleaseFloor').preflight(x,y)
+   assert(floorOK,floorWhy)
+   local profile=require('TSBAstroluxStructure/DefaultFurnishings12')
+   local prepared,reason=require('AstroluxBayTest/ShowroomFurnishings12').prepare({x=x,y=y,replacementProfile=profile})
+   assert(prepared,reason)
+   -- One confirmed operation. Clearing revalidates the exact reviewed objects;
+   -- the ordinary builder then rechecks the cleared site before construction.
+   local cleared,why=terrain.execute(p,args.token)
+   assert(cleared,why)
+   M.serial=M.serial+1
+   local token=actor..':'..now..':'..M.serial
+   M.pending[actor]={token=token,x=x,y=y,expires=now+60000,profile=profile}
+   command='place';args={token=token}
+  end
+  if command=='terrainReview'then
+   local data,reason=require('TSBAstroluxStructure/TerrainManager').review(p,args.x,args.y)
+   if data then reply(p,'terrainReview',data)else reply(p,'result',{ok=false,message=reason})end;return
+  elseif command=='terrainClear'then
+   local result,reason=require('TSBAstroluxStructure/TerrainManager').execute(p,args.token)
+   reply(p,'result',{ok=result~=nil,message=result or reason});return
+  elseif command=='reviewDeleteNearby'then
    local nearest,distance
    for _,r in ipairs(Records.all())do
     if r.releaseTower and type(r.x)=='number'and type(r.y)=='number'and (p:getX()-r.x)^2+(p:getY()-r.y)^2<=900 then
@@ -104,8 +130,17 @@ function M.handle(p,command,args)
     M.broadcast();error('Placement held for inspection: '..tostring(err))
    end
    M.broadcast();reply(p,'result',{ok=true,message='Astrolux tower placed. Configure delivery zones in its kiosks.'});return
+  elseif command=='restoreDecor'then
+   local r=active(p,args)
+   local count,lamps=require('TSBAstroluxStructure/RestoreDecor').apply(r,p)
+   reply(p,'result',{ok=true,message='Restored '..count..' furnishing pieces; removed '..lamps..' retired lamps.'});return
+  elseif command=='concreteSurround'then
+   local r=active(p,args)
+   local count=require('TSBAstroluxStructure/ConcreteSurround').apply(r)
+   reply(p,'result',{ok=true,message='Dark tile surround complete: '..count..' floor tiles updated.'});return
   elseif command=='setting'then
    local r=active(p,args);assert(type(args.enabled)=='boolean','Choose an on/off value')
+   local resultMessage='Tower setting saved.'
    if args.setting=='entrance'then
     assert(args.edge=='north'or args.edge=='west'or args.edge=='south'or args.edge=='east','Unknown entrance')
     local open=not(r.closedEntrances and r.closedEntrances[args.edge])
@@ -113,8 +148,15 @@ function M.handle(p,command,args)
    elseif args.setting=='coffee'then r.coffeeRestockEnabled=args.enabled;r.coffeeRestockResumeAt=args.enabled and getTimestamp()+600 or nil
    elseif args.setting=='displayLocks'then require('TSBAstroluxStructure/DisplayLocks').set(r,args.enabled)
    elseif args.setting=='automaticDoors'then r.automaticDoorsEnabled=args.enabled
+   elseif args.setting=='carCubes'then
+    assert(args.edge=='north'or args.edge=='west','Choose north-facing or west-facing car cubes')
+    -- These are decorative display bays. Persist only the selected tower/side;
+    -- rendering reads this record without spawning or deleting world objects.
+    local field=args.edge=='north'and'northCarCubesEnabled'or'westCarCubesEnabled'
+    r[field]=args.enabled
+    resultMessage=(args.edge=='north'and'North'or'West')..'-facing car cubes '..(args.enabled and'added.'or'removed.')
    else error('Unknown tower setting')end
-   M.broadcast();reply(p,'result',{ok=true,message='Tower setting saved.'});return
+   M.broadcast();reply(p,'result',{ok=true,message=resultMessage});return
   elseif command=='recover'then
    local entry=type(args.token)=='string'and journal()[args.token]
    assert(entry and entry.status=='hold'and args.confirmed==true,'Choose and confirm a held placement')

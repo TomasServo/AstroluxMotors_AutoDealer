@@ -1,0 +1,8 @@
+{
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/AdminContextMenu.lua": "46e29a86c1043b539167245ce7dc913ccdc8dc6c83fe45b8bedf7ff9fece6a61",
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/ReleaseClient.lua": "79a2798cbe4137716f8336238923258a82149e8260bd46a5b8459eb56ead2d95",
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxStructure/ReleasePlacement.lua": "7eda4e6c469f195bbd1487a9b24c6d618e23cbcac84640ba916f3917fd2f2b52",
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/TerrainPanel.lua": "c1c269c9c98e012e21f5c76316f273ca13c314a7f40c7cd9c010a5e143218045",
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxStructure/TerrainManager.lua": "f98d7cc90980488cfa923b101f9de0e19d020f5efc5906788de0b72dc5f6ffaf",
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/TowerMapMarker.lua": "3ca1801be0da9fce34f72c45ea23941819412fc6f7da6366a40a90a4f3111264"
+}
