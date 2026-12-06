@@ -3,7 +3,7 @@ id=PZ_TSB_AstroluxStructure
 author=TomasServo
 modversion=1.0.0
 versionMin=42.21.0
-description=Astrolux Motors Auto Dealer 1.0: furnished dealership tower, vehicle sales and trade-ins. Single-player placement and administrator-only multiplayer placement. Multiplayer remains experimental. Back up existing saves.
+description=Astrolux Motors Auto Dealer 1.0: furnished dealership tower, vehicle sales and trade-ins. Automatic default-site placement; administrator controls for additional towers. Multiplayer remains experimental. Back up existing saves.
 
 pack=TSBAstroluxDisplay
 tiledef=TSBAstroluxDisplay 7981
