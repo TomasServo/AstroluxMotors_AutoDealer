@@ -42,3 +42,17 @@ Client left joined as admin outside the tower, map and manager closed. No runtim
 User explicitly approved an admin inspection view on 2026-12-05. Added a local-only selected-tower inspection panel with levels 1-3 and explicit Close Inspection / Restore Tower. Inspection draws only the enabled north/west bays on the selected tier, suppressing the obstructing roof/front/core/canopy layers. Normal rendering is unchanged after close. No records, world objects, commands, or saved settings are written. Revoked access, leaving proximity, tower removal, and disconnect close inspection. Current server-authorized enabled settings still determine which bays are shown.
 
 Full source suite passed, followed by the new dedicated inspection test. Independent reviewer /root/cube_inspection_review found no blockers and independently passed inspection, rear-cube client, and manager checks. Native installation/layout/tier acceptance pending client closure. Three-file exact overlay prepared in f/work/cube-inspection-main-payload.json; no live changes yet. Workshop untouched.
+
+## Inspection installation on MAIN
+
+Installed reviewed source df0f112e939d128ad8207cfca2ba5b7d92ac8b44 on local date 2026-12-05. Client was closed and main occupancy verified zero. Full checkpoint /home/steve/pz-main/default-20261113/checkpoints/cube-inspection-main-20261206T010735Z/profile.tar.gz verified all 5,967 files; SHA256 d3775b9cb07b2433ce6f93b1b0197fd6525459f26256166d11754b3404c2ddcb. Only three inspection runtime files changed. All 2,861 installed package files matched server and client. Main restarted PID 1562275, log offset 27117554. Normal matched client reopened; native inspection checks pending reconnect. Exact receipts: f/outputs/cube-inspection-main-install.json and cube-inspection-main-start.json. Workshop and retired dev untouched.
+
+## Final native inspection acceptance - 2026-12-05
+
+Admin rejoined MAIN after the inspection installation. All three level buttons were exercised. Each selected level visibly rendered two separate rear vehicles in their respective north/west bays, with platforms, glass outlines and structural frames. Level-specific vehicles and heights changed correctly. This closes the previously OPEN distinct rear-bay visual check.
+
+Close Inspection / Restore Tower removed the temporary view and restored the normal interior cutaway immediately. After walking outside, the normal three front display tiers, canopy, branded roof and roof surface returned. Manager and inspection panels were closed. Both rear settings remained enabled; no saved settings or world objects were changed by inspection. Restored rugs/couches and dark-grey surround remained intact, with no obsolete lamp.
+
+Current client console had no non-startup ERROR or inspection/rendering exception. Main remained active; the current server log showed startup map/fence/property warnings but no subsequent runtime ERROR during this acceptance. Existing startup warnings are not claimed resolved. Prior independent cube controls, marker persistence/dedup regression and restart acceptance remain valid. Simultaneous multiuser testing remains deferred by the user; no second-player acceptance is claimed.
+
+Requested single-client acceptance is complete. Client remains joined as admin just outside the tower; inspection is closed. Workshop and retired dev were untouched. Exact installation receipt nativeAcceptance updated in C:/Users/heroe/Documents/Codex/2026-12-01/f/outputs/cube-inspection-main-install.json.
