@@ -87,11 +87,12 @@ local function install()
   return create(c,x,y,z,...)
  end
  local new=A.new
- A.new=function(class,character,square,mode,sprite,o,direction,item,c,...)
-  local a=new(class,character,square,mode,sprite,o,direction,item,c,...)
-  local v=c and choice(c)
-  if mode=='rotate' and v and v.object==o then
-   a.TSBAstroluxMannequinObject=o;a.TSBAstroluxMannequinDirection=v.name
+ -- NetTimedAction serializes fields by these exact constructor parameter names.
+ A.new=function(self,character,square,mode,origSpriteName,object,direction,item,moveCursor)
+  local a=new(self,character,square,mode,origSpriteName,object,direction,item,moveCursor)
+  local v=moveCursor and choice(moveCursor)
+  if mode=='rotate' and v and v.object==object then
+   a.TSBAstroluxMannequinObject=object;a.TSBAstroluxMannequinDirection=v.name
   end
   return a
  end
