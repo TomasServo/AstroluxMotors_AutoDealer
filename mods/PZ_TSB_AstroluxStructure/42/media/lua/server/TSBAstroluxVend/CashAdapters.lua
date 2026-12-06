@@ -31,9 +31,9 @@ R.register('tsb',{
    local items=container:getItems()
    for i=0,items:size()-1 do
     local item=items:get(i)
-    local value=item:getFullType()=='Base.MoneyBundle' and 100 or (item:getFullType()=='Base.Money' and 1 or nil)
+    local value=item:getFullType()=='Base.MoneyBundle' and 1000 or (item:getFullType()=='Base.Money' and 1 or nil)
     if value and not item:isEquipped()then
-     local target=value==100 and bundles or bills
+     local target=value==1000 and bundles or bills
      target[#target+1]={item=item,container=container,value=value}
     end
    end
@@ -46,8 +46,8 @@ R.register('tsb',{
     or kind=='Base.Wallet_Female' or kind=='Base.Wallet_Hide'
   end)
   for i=0,wallets:size()-1 do collect(wallets:get(i):getInventory())end
-  assert(type(expected)=='table' and expected.total==#bills+100*#bundles,'TSB wallet balance changed or cash rules differ. Refresh before purchasing.')
-  return bills,bundles,#bills+100*#bundles
+  assert(type(expected)=='table' and expected.total==#bills+1000*#bundles,'TSB wallet balance changed or cash rules differ. Refresh before purchasing.')
+  return bills,bundles,#bills+1000*#bundles
  end,
 })
 return R

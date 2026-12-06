@@ -102,7 +102,7 @@ function B.new(db,adapter)
     payout[#payout+1]=item;weight=weight+item:getActualWeight()
    end
   end
-  add('Base.MoneyBundle',math.floor(q.amount/100));add('Base.Money',q.amount%100)
+  add('Base.MoneyBundle',math.floor(q.amount/1000));add('Base.Money',q.amount%1000)
   local inventory=player:getInventory()
   local free=math.max(0,inventory:getEffectiveCapacity(player)-inventory:getCapacityWeight())
   if inventory:getCapacityWeight()+weight>inventory:getEffectiveCapacity(player)then
@@ -120,7 +120,7 @@ function B.new(db,adapter)
    end
    record.removed=true
    for i,item in ipairs(payout)do
-    local value=i<=math.floor(q.amount/100) and 100 or 1
+    local value=i<=math.floor(q.amount/1000) and 1000 or 1
     item:getModData().TSBAstroluxTradePayout={actor=actor,token=token,item=i,value=value}
     if inventory:AddItem(item)~=item or item:getContainer()~=inventory then fail('Cash payout was interrupted.')end
     record.paidItems=record.paidItems+1;record.paidAmount=Amount.add(record.paidAmount,value)

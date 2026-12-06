@@ -33,7 +33,7 @@ end
 local function setup()
  cars={vehicle(1,100),vehicle(2,200)}
  local db={pricing={buybacksEnabled=true,requireBuybackKey=false}}
- local inventory={items={},capacity=100}
+ local inventory={items={},capacity=10000}
  function inventory:getCapacityWeight()return #self.items end
  function inventory:getEffectiveCapacity()return self.capacity end
  function inventory:AddItem(item)
@@ -58,7 +58,7 @@ assert(q.amount==300 and #q.vehicles==2 and q.vehicles[1].amount==100 and q.vehi
 cars[#cars+1]=vehicle(3,300)
 local amount,count=s:accept(p,terminal,q.token,retail,0)
 assert(amount==300 and count==2 and cars[1].removed and cars[2].removed and not cars[3].removed,'quote snapshot excludes later arrivals')
-assert(db.tradeIns.Buyer.status=='paid' and #db.tradeIns.Buyer.vehicles==2 and #inv.items==3)
+assert(db.tradeIns.Buyer.status=='paid' and #db.tradeIns.Buyer.vehicles==2 and #inv.items==300)
 assert(not pcall(s.accept,s,p,terminal,q.token,retail,0),'duplicate accept rejected')
 for _,mode in ipairs({'moved','engine','condition','price','expired','revision','capacity','create'})do
  s,db,p,inv,adapter,retail=setup();q=s:quote(p,terminal,B.resolve(terminal,{1,2}),retail,0)
@@ -113,3 +113,11 @@ UI.receive(panel,{tradeInsEnabled=true,tradeVehicles=rows});assert(#UI.ids(panel
 panel.tradeVehicleList:onMouseDown(1,1);assert(#UI.ids(panel)==1 and UI.ids(panel)[1]==1)
 panel.tradeVehicleList:onMouseDown(1,1);assert(#UI.ids(panel)==0)
 print('PASS selector: nothing preselected; Trade In All selects only eligible cars without trading; appraisal routing; per-car/part itemization; refresh reset; individual toggle')
+
+s,db,p,inv,adapter,retail=setup();cars[1].cash=700;cars[2].cash=800
+q=s:quote(p,terminal,B.resolve(terminal,{1,2}),retail,0);assert(q.amount==1500)
+assert(s:accept(p,terminal,q.token,retail,0)==1500)
+local value,bundles,bills=0,0,0
+for _,item in ipairs(inv.items)do if item.kind=='Base.MoneyBundle'then bundles=bundles+1;value=value+1000 else bills=bills+1;value=value+1 end end
+assert(value==1500 and bundles==1 and bills==500 and db.tradeIns.Buyer.paidAmount==1500)
+print('PASS mixed trade payout: $1500 equals one $1000 bundle and 500 bills, audit total conserved')

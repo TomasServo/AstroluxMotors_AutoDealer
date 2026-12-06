@@ -1,7 +1,7 @@
 local Amount=require 'TSBAstroluxVend/Amount'
 local CashAdapters=require 'TSBAstroluxVend/CashAdapters'
--- Standalone vanilla currency. Native UnpackMoneyBundle yields 100 Base.Money.
-local Cash={values={['Base.Money']=1,['Base.MoneyBundle']=100}}
+-- Configured currency denomination: each money bundle is $1,000.
+local Cash={values={['Base.Money']=1,['Base.MoneyBundle']=1000}}
 local function fail(message)error(message,0)end
 function Cash.collect(player)
     if not player or player:isDead() then fail('Buyer is unavailable.')end
@@ -14,7 +14,7 @@ function Cash.collect(player)
         for i=0,items:size()-1 do
             local item=items:get(i);local value=Cash.values[item:getFullType()]
             if value and not item:isEquipped() and not item:isFavorite() then
-                local target=value==100 and bundles or bills
+                local target=value==1000 and bundles or bills
                 target[#target+1]={item=item,container=container,value=value};total=total+value
             elseif instanceof(item,'InventoryContainer') then walk(item:getInventory()) end
         end
@@ -38,14 +38,14 @@ function Cash.new(db,adapter)
         local bills,bundles,total=Cash.collect(player)
         if total<amount then fail('Insufficient carried cash: $'..total..' available; $'..amount..' required. Only cash eligible under the active economy can be spent.')end
         local selected={};local remaining=amount
-        local bundleCount=math.min(#bundles,math.floor(remaining/100))
-        for i=1,bundleCount do selected[#selected+1]=bundles[i];remaining=remaining-100 end
+        local bundleCount=math.min(#bundles,math.floor(remaining/1000))
+        for i=1,bundleCount do selected[#selected+1]=bundles[i];remaining=remaining-1000 end
         local billCount=math.min(#bills,remaining)
         for i=1,billCount do selected[#selected+1]=bills[i];remaining=remaining-1 end
         local change=0
         if remaining>0 then
             assert(bundles[bundleCount+1],'Cash plan failed')
-            selected[#selected+1]=bundles[bundleCount+1];change=100-remaining
+            selected[#selected+1]=bundles[bundleCount+1];change=1000-remaining
         end
         local attempt={receipt=receipt,amount=amount,change=change,status='processing',time=adapter.now()}
         db.payments[actor]=attempt

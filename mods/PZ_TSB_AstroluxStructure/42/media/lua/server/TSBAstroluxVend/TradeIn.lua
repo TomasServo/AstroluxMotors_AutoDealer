@@ -117,7 +117,7 @@ function T.new(db,adapter)
                 payout[#payout+1]=item;weight=weight+item:getActualWeight()
             end
         end
-        add('Base.MoneyBundle',math.floor(amount/100));add('Base.Money',amount%100)
+        add('Base.MoneyBundle',math.floor(amount/1000));add('Base.Money',amount%1000)
         local inventory=player:getInventory()
         if inventory:getCapacityWeight()+weight>inventory:getEffectiveCapacity(player) then fail('Make room in your main inventory for the cash payment.')end
         self.quotes[actor]=nil

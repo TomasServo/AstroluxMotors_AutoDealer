@@ -17,7 +17,7 @@ end)
 test('bundle value, change and nested inventory',function()
  local c,db,p=setup(0);local bag=F.item('Base.Bag');bag.bag=true;bag.inventory=F.container();p.inventory:AddItem(bag)
  bag.inventory:AddItem(F.item('Base.MoneyBundle'));c:charge(p,63,'a',function()end)
- assert(c:balance(p)==37 and #bag.inventory.items==0 and db.cashAudit[1].change==37)
+ assert(c:balance(p)==937 and #bag.inventory.items==0 and db.cashAudit[1].change==937)
 end)
 test('favorite and equipped currency excluded',function()
  local c,db,p=setup(2,5);p.inventory.items[1].favorite=true;p.inventory.items[2].equipped=true
@@ -26,14 +26,14 @@ end)
 test('callback failure restores exact objects and order',function()
  local c,db,p=setup(1);local original=p.inventory.items[1]
  rejects(function()c:charge(p,63,'a',function(tx)tx:set(db,'order',{});error('abort')end)end,'cash restored')
- assert(c:balance(p)==100 and #p.inventory.items==1 and p.inventory.items[1]==original and not db.order)
+ assert(c:balance(p)==1000 and #p.inventory.items==1 and p.inventory.items[1]==original and not db.order)
 end)
 test('native removal and change failures restore cash',function()
  for _,kind in ipairs({'remove','change'})do
   local c,db,p,a=setup(1)
   if kind=='remove'then p.inventory.failRemove=true else a.createMoney=function()error('change failure')end end
   rejects(function()c:charge(p,63,'a',function()end)end,'cash restored')
-  assert(c:balance(p)==100 and db.payments.alice.status=='failed')
+  assert(c:balance(p)==1000 and db.payments.alice.status=='failed')
  end
 end)
 test('uncertain rollback and interrupted payments remain held',function()
@@ -44,8 +44,8 @@ test('uncertain rollback and interrupted payments remain held',function()
 end)
 test('notification failure cannot repeat committed payment',function()
  local c,db,p,a=setup(2);a.notify=function()error('network failure')end
- c:charge(p,100,'a',function()end);assert(c:balance(p)==100 and db.payments.alice.syncWarning)
- rejects(function()c:charge(p,100,'a',function()end)end,'already committed')
+ c:charge(p,1000,'a',function()end);assert(c:balance(p)==1000 and db.payments.alice.syncWarning)
+ rejects(function()c:charge(p,1000,'a',function()end)end,'already committed')
 end)
 
 print(n..' standalone Astrolux payment checks passed')

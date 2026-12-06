@@ -25,7 +25,7 @@ function M.resolve(db,terminal,args,admin,adapter)
    items[#items+1]={item=item,value=value};weight=weight+item:getActualWeight()
   end
  end
- local ok,why=pcall(function()add('Base.MoneyBundle',math.floor(due/100),100);add('Base.Money',due%100,1)end)
+ local ok,why=pcall(function()add('Base.MoneyBundle',math.floor(due/1000),1000);add('Base.Money',due%1000,1)end)
  if not ok then return false,tostring(why)end
  local inv=target and target:getInventory()
  if due>0 and inv:getCapacityWeight()+weight>inv:getEffectiveCapacity(target)then return false,'Customer needs room for the remaining payment.'end
