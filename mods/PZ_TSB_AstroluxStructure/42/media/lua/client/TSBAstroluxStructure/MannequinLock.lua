@@ -1,6 +1,5 @@
--- Display interaction protection; MP lock state is supplied by the server.
--- Client action guards are not an anti-cheat boundary.
-if isServer() then return end
+-- Local showroom display protection. Not a multiplayer security boundary.
+if isClient() or isServer() then return end
 local R=require 'TSBAstroluxStructure/Records'
 local Menus=require 'TSBAstroluxVend/ContextMenu'
 local L={key='TSBAstroluxDisplayOutfitLocked'}
@@ -17,7 +16,6 @@ local function showroom(o)
  return false
 end
 function L.set(player,o,value)
- if isClient()then return false end -- Use the authorized kiosk setting in MP.
  if not getDebug() or not player or player:isDead() or not o or not instanceof(o,'IsoMannequin') or o:getObjectIndex()<0 or not showroom(o) then return false end
  local sq=o:getSquare()
  if player:getZ()~=sq:getZ() or (player:getX()-sq:getX())^2+(player:getY()-sq:getY())^2>9 then return false end
@@ -54,7 +52,7 @@ Events.OnGameStart.Add(L.install)
 local ticks=0
 Events.OnTick.Add(function()ticks=ticks+1;if ticks%120==0 then L.install()end end)
 Events.OnFillWorldObjectContextMenu.Add(function(n,context,objects,test)
- if isClient() or test or not getDebug()then return end
+ if test or not getDebug()then return end
  local player=getSpecificPlayer(n)
  for _,o in ipairs(objects)do
   if instanceof(o,'IsoMannequin') and showroom(o)then

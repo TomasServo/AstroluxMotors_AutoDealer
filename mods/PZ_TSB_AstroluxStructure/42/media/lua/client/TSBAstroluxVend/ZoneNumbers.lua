@@ -1,6 +1,7 @@
-local NativeNumbers=require 'TSBAstroluxVend/NativeKioskNumbers'
+local Visibility=require 'TSBAstroluxStructure/FixtureVisibility'
 require 'ISUI/ISUIElement'
 local Geometry=require 'TSBAstroluxVend/NumberGeometry'
+local Emission=require 'TSBAstroluxVend/KioskEmission'
 local Overlay=ISUIElement:derive('TSBAstroluxNumberOverlay')
 -- Java UIElement treats a nil Lua right-click result as consumed, even when
 -- consumeMouseEvents=false. Every visual-only input handler must return false.
@@ -39,13 +40,29 @@ function Overlay:render()
     paint(self,quads,function(u,v)local x,y=Geometry.zone(a,u,v);return screen(x,y,0,zoom)end,1,.9,.08,.95)
    end
   end
-
+  if p:getZ()==row.z and(p:getX()-row.x)^2+(p:getY()-row.y)^2<900 then
+   local sq=cell:getGridSquare(row.x,row.y,row.z)
+   -- CouldSee ignores facing but retains solid-wall occlusion.
+   if Visibility.visible(sq,p)then local objects=sq:getObjects()
+    for i=0,objects:size()-1 do local o=objects:get(i);local sp=o:getSprite();local name=sp and sp:getName()
+     local index=name and tonumber(name:match('^TSBAstroluxKiosk_([01])$'))
+     if index and o:getDoRender()and o:getAlpha(0)>.1 then
+      local x,y=screen(row.x,row.y,row.z,zoom)
+      local texture=getTexture(name);local offsetY=texture and texture:getOffsetY()or 54
+      Emission.draw(self,o,index,texture,x,y,zoom)
+      paint(self,quads,function(u,v)
+       local px,py=Geometry.kiosk(index,u,v)
+       return x+(px-o:getOffsetX())/zoom,y+(py+offsetY-o:getOffsetY()-o:getRenderYOffset()*2)/zoom
+      end,.25,.92,1,o:getAlpha(0))
+     end
+    end
+   end
+  end
  end
 end
 Events.OnTick.Add(function()
- ticks=ticks+1;if ticks%30~=0 then return end
+ ticks=ticks+1;if ticks%60~=0 then return end
  local data=isClient()and rows or TSBAstroluxPresentationLabels or {}
- NativeNumbers.update(data)
  if #data==0 then
   if panel then panel:removeFromUIManager();panel=nil end
   return

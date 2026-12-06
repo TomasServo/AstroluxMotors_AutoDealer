@@ -1,4 +1,5 @@
-if isClient() then return end
+-- Placement helpers are server-authoritative; do not load them on multiplayer clients.
+if isClient()then return end
 -- Explicit, bounded clearing for the private placement cursor. Never automatic.
 local W=require 'AstroluxBayTest/TestWorld'
 local B=require 'AstroluxBayTest/ShowroomBuilder12'

@@ -6,7 +6,6 @@ require 'ISUI/ISButton'
 require 'RadioCom/ISUIRadio/ISSliderPanel'
 local Prefs=require 'TSBAstroluxVend/PersonalAudioSettings'
 local Audio=require 'TSBAstroluxVend/AudioSettings'
-local Reporting=require 'TSBAstroluxVend/ReportingLink'
 local A=ISPanel:derive('TSBAstroluxPersonalAudio')
 UIFont.bind(A)
 function A:createChildren()
@@ -30,19 +29,11 @@ function A:createChildren()
  end
  self.track=ISComboBox:new(210,295,350,28,self,function(p)if p.ready then p.pending.musicTrack=p.track.selected-1;p:save()end end)
  self.track:initialise();self.track:addOption('World Default');self.track:addOption('Lounge');self.track:addOption('Elevator');self:addChild(self.track)
- local reset=UIFont.button(10,350,350,28,'Reset Audio Defaults',self,function(p)
+ local reset=UIFont.button(10,350,350,28,'Reset My Audio',self,function(p)
   if Prefs.save(p.player,{})then p.pending={};p.due=nil;p:refresh();Audio.refreshPurchase(p.player)
   else p.message='Could not save personal audio preferences.'end
  end)
- reset:initialise();self:addChild(reset)
- self.reportButton=UIFont.button(410,342,510,48,'REPORT A BUG / SEND FEEDBACK',self,function(p)Reporting.open(p.player)end)
- self.reportButton:initialise()
- self.reportButton.backgroundColor={r=0,g=0.42,b=0.58,a=1}
- self.reportButton.backgroundColorMouseOver={r=0,g=0.62,b=0.78,a=1}
- self.reportButton.borderColor={r=0,g=0.95,b=1,a=1}
- self.reportButton.textColor={r=1,g=1,b=1,a=1}
- self.reportButton.tooltip='Open the private reporting form in the Steam overlay browser. Nothing is submitted by clicking this button.'
- self:addChild(self.reportButton);self:refresh()
+ reset:initialise();self:addChild(reset);self:refresh()
 end
 function A:refresh()
  if not self.sliders or not self.sliders.purchaseVolume then return end
@@ -73,7 +64,7 @@ end
 function A:prerender()
  ISPanel.prerender(self)
  self:drawText('Showroom Track',10,300,1,1,1,1,UIFont.Small)
- self:drawText('Settings',10,10,1,1,1,1,UIFont.Medium)
+ self:drawText('My Audio',10,10,1,1,1,1,UIFont.Medium)
  self:drawText('Volumes are percentages of the admin level. 100% uses the full admin volume.',10,35,0.8,0.8,0.8,1,UIFont.Small)
  for i,key in ipairs({'purchaseVolume','musicVolume','doorVolume'})do
   self:drawText(tostring(self.sliders[key]:getCurrentValue())..'%',780,60+(i-1)*90,1,1,1,1,UIFont.Small)

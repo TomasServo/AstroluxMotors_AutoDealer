@@ -76,7 +76,7 @@ function A:createChildren()
  self.purchaseSound=tick('sounds',10,70,'AstroluxPurchaseSound','Purchase Button / Trade-In Sound',function(p)AudioAutosave.save(p)end);self.purchaseSound:setSelected(1,audio.purchaseSound~=false)
  self.showroomMusic=tick('sounds',10,120,'AstroluxShowroomMusic','Showroom Music',function(p)AudioAutosave.save(p)end);self.showroomMusic:setSelected(1,audio.showroomMusic~=false)
  self.purchaseVolume=self:addControl('sounds',ISSliderPanel:new(410,70,270,28,self,function(_,value)PreviewAudio.level('purchase',value)end));self.purchaseVolume:setValues(0,100,1,10);self.purchaseVolume:setCurrentValue(audio.purchaseVolume or 100,true)
- self.musicVolume=self:addControl('sounds',ISSliderPanel:new(410,120,270,28,self,function(_,value)PreviewAudio.level('music',value)end));self.musicVolume:setValues(0,100,1,10);self.musicVolume:setCurrentValue(audio.musicVolume or 100,true)
+ self.musicVolume=self:addControl('sounds',ISSliderPanel:new(410,120,270,28,self,function(_,value)PreviewAudio.level('music',value)end));self.musicVolume:setValues(0,100,1,10);self.musicVolume:setCurrentValue(audio.musicVolume or 50,true)
  button('sounds',745,70,75,'Play',function(s)PreviewAudio.play('purchase',s.purchaseVolume:getCurrentValue())end)
  button('sounds',830,70,75,'Pause',function()PreviewAudio.pause('purchase')end)
  button('sounds',745,120,75,'Play',function(s)PreviewAudio.play('music',s.musicVolume:getCurrentValue())end)
@@ -86,7 +86,7 @@ function A:createChildren()
  button('sounds',745,170,75,'Play',function()PreviewAudio.play('door')end)
  button('sounds',830,170,75,'Pause',function()PreviewAudio.pause('door')end)
  self.musicTrack=self:addControl('sounds',ISComboBox:new(410,202,270,28,self,function(p)AudioAutosave.save(p)end));self.musicTrack:addOption('Lounge');self.musicTrack:addOption('Elevator');self.musicTrack.selected=audio.musicTrack==1 and 1 or 2
- self.musicTrack.tooltip='Default showroom track. Players can choose either track in Settings.'
+ self.musicTrack.tooltip='Default showroom track. Players can choose either track in My Audio.'
  self.displayLocks=tick('sounds',10,235,'AstroluxDisplayLocks','Lock showroom mannequin outfits',function(p)
   local D=require 'TSBAstroluxStructure/SettingsDisplays'
   local ok,reason=D.set(p.player,p.displayLocks:isSelected(1))
@@ -254,9 +254,6 @@ function A:submit(action,demandClass)
  self.send(args)
 end
 function A:prerender()
- if isClient()and self.page=='sounds'and (not self.lastDisplayLockRefresh or getTimestampMs()-self.lastDisplayLockRefresh>500)then
-  self.lastDisplayLockRefresh=getTimestampMs();self:refreshDisplayLocks()
- end
  if self.page=='sounds'and require('TSBAstroluxStructure/ReleaseSites').near(self.player)then
   local now=getTimestampMs();if not self.releaseRefresh or now-self.releaseRefresh>1000 then self.releaseRefresh=now;self:refreshShowroomSettings()end
  end

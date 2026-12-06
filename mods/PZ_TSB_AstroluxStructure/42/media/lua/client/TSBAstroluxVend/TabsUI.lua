@@ -1,5 +1,4 @@
 local UIFont=require 'TSBAstroluxVend/MenuFonts'
-local Access=require 'TSBAstroluxVend/AdminAccess'
 require 'RadioCom/ISUIRadio/ISSliderPanel'
 local Preview=require 'TSBAstroluxVend/Preview'
 local Admin=require 'TSBAstroluxVend/AdminPricing'
@@ -28,7 +27,7 @@ function U.install(Panel,request,send,Client)
   local function widget(group,w)UIFont.control(w);w:initialise();self:addChild(w);self.groups[group][#self.groups[group]+1]=w;return w end
   local function button(group,x,y,w,label,fn)return widget(group,UIFont.button(x,y,w,28,label,self,fn))end
   local function tab(x,label,name,width)local b=UIFont.button(x,60,width or 125,28,label,self,function(s)if name=='admin'then s:updateAdmin(s.adminPricing)end;s:showTab(name)end);b:initialise();if name=='zone' or name=='admin'then b.backgroundColor={r=0,g=136/255,b=240/255,a=1};b.backgroundColorMouseOver={r=0,g=160/255,b=1,a=1};b.borderColor={r=0,g=240/255,b=248/255,a=1}end;self:addChild(b);return b end
-  tab(20,'Vehicles','vehicles');tab(155,'Accessories','equipment');tab(290,'Trade-Ins','trade');tab(425,'Settings','personal',110);self.zoneButton=tab(545,'Delivery Zone','zone');self.zoneButton:setVisible(false);self.adminButton=tab(680,'Admin','admin');self.adminButton:setVisible(false)
+  tab(20,'Vehicles','vehicles');tab(155,'Accessories','equipment');tab(290,'Trade-Ins','trade');tab(425,'My Audio','personal',110);self.zoneButton=tab(545,'Delivery Zone','zone');self.zoneButton:setVisible(false);self.adminButton=tab(680,'Admin','admin');self.adminButton:setVisible(false)
   local cashItem=getScriptManager():getItem('Base.Money')
   self.cashBalanceIcon=cashItem and cashItem:getNormalTexture() or getTexture('Item_Money_Stack')
   self.bankBalanceIcon=getTexture('Item_Money_Stack')
@@ -40,6 +39,7 @@ function U.install(Panel,request,send,Client)
   button('vehicles',20,255,215,'Previous Page',function(s)s.page=math.max(1,(s.page or 1)-1);request(s,'open')end)
   button('vehicles',245,255,215,'Next Page',function(s)s.page=math.min(s.pages or 1,(s.page or 1)+1);request(s,'open')end)
   button('vehicles',20,350,440,'Refresh / Check Order',function(s)request(s,'open')end)
+  button('vehicles',20,390,440,'Retry Recorded Delivery',function(s)request(s,'deliver')end)
   TradeSelection.create(self,widget,button,request)
   self.zoneDirection=widget('zone',ISComboBox:new(250,215,260,28,self,function(s)if s.zoneView and s.zoneView:isSelected(1) then s:previewZone()end end))
   for _,label in ipairs(Areas.labels)do self.zoneDirection:addOption(label)end
@@ -322,11 +322,6 @@ function U.install(Panel,request,send,Client)
   self:showTab(self.activeTab or 'vehicles')
  end
  function Panel:prerender()
-  if not Access.allowed(self.player)then self.adminPricing=nil end
-  local allowed=self.adminPricing~=nil and Access.allowed(self.player)
-  self.adminButton:setVisible(allowed);self.zoneButton:setVisible(allowed)
-  if not allowed and (self.activeTab=='admin'or self.activeTab=='zone')then self:showTab('vehicles')end
-
   ISPanel.prerender(self)
   self:drawRect(0,0,self.width,self.height,.98,.025,.04,.055)
   if self.brandLogo then

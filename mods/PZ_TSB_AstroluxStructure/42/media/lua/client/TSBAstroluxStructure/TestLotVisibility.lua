@@ -12,10 +12,8 @@ function M.restore()
 end
 function M.update()
  local allowed=Access.map()and getNumActivePlayers()>0
- for i=0,getNumActivePlayers()-1 do
-  local p=getSpecificPlayer(i)
-  if not p or(isClient()and tostring(p:getAccessLevel()):lower()~='admin')then allowed=false end
- end
+ -- All testers on the optional test map get the same view. This changes only
+ -- the debug terrain renderer, never their server role or kiosk permissions.
  if not allowed then M.restore();warned=false;return end
  if not isDebugEnabled()then
   M.restore()

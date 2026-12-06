@@ -24,10 +24,6 @@ end
 function M.update()
  for o,id in pairs(tracked)do
   if o:getObjectIndex()<0 or not valid(o,id) then tracked[o]=nil
-  elseif o:getModData().TSBAstroluxCornerCollisionV1 then
-   if o:getDoRender() then
-    o:setDoRender(false);o:invalidateRenderChunkLevel(FBORenderChunk.DIRTY_OBJECT_MODIFY)
-   end
   elseif not instanceof(o,'IsoWindow') or not o:isDestroyed() then
    local dirty=false
    if not o:getDoRender() then o:setDoRender(true);dirty=true end

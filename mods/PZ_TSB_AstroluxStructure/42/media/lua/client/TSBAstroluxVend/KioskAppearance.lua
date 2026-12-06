@@ -1,4 +1,4 @@
--- Keep powered glow and outage cover attached to the native kiosk render.
+-- Preserve native kiosk artwork; cover only its screen during an outage.
 -- No sprite/identity replacement: native furniture and order state stay intact.
 local Detail=require 'TSBAstroluxVend/TextureDetail'
 local Electricity=require 'TSBAstroluxStructure/Electricity'
@@ -12,8 +12,8 @@ function M.refresh(o)
  local index=tonumber(name:match('_(%d+)$'))
  local overlay=o:getOverlaySprite()
  local overlayName=overlay and overlay:getName()
- local own=type(overlayName)=='string' and (overlayName:match('^TSBAstroluxKioskScreenOff_[01]$') or overlayName:match('^TSBAstroluxKioskGlow_[01]$'))
- local wanted=index<2 and ((powered and 'TSBAstroluxKioskGlow_' or 'TSBAstroluxKioskScreenOff_')..index) or nil
+ local own=type(overlayName)=='string' and overlayName:match('^TSBAstroluxKioskScreenOff_[01]$')
+ local wanted=not powered and index<2 and ('TSBAstroluxKioskScreenOff_'..index) or nil
  -- Do not replace an unrelated overlay owned by another system.
  if not overlay or own then
   if wanted~=overlayName then o:setOverlaySprite(wanted,1,1,1,1,false) end

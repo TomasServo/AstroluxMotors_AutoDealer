@@ -1,5 +1,5 @@
 -- Native fixtures own emission, electricity, bulbs, pickup and synchronization.
--- AutoVendor owns this controller; legacy Living fixtures remain supported.
+-- Both products ship this identical module; load exactly one set of handlers.
 if TSBCeilingLights then return TSBCeilingLights end
 local M={key='TSBCeilingLightsV1'}
 TSBCeilingLights=M

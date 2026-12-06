@@ -13,8 +13,6 @@ function M.apply()
  for i=0,1 do
   local t=getTexture('TSBAstroluxKioskScreenOff_'..i)
   if t then t:setWidth(128);t:setHeight(256) else ready=false end
-  local glow=getTexture('TSBAstroluxKioskGlow_'..i)
-  if glow then glow:setWidth(128);glow:setHeight(256) else ready=false end
  end
  return ready
 end

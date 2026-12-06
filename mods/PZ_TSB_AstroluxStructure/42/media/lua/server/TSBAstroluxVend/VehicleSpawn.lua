@@ -105,7 +105,18 @@ function S.choose(db,t,own,scriptName,soft)
     end
     local p,why=A.find(area,rx,ry,S.regions(),function(candidate) return S.clear(db,candidate,own,blockers) end,shape)
     if p then return p end
-    return reject('Delivery area must be clear and loaded. No order placed. '..tostring(why))
+    -- Loaded obstructions were checked above. Reserve only unstreamed space;
+    -- never charge for a known blocked, fully loaded delivery area.
+    for _,r in ipairs(S.regions()) do
+        blockers[#blockers+1]={x=(r.x1+r.x2)/2,y=(r.y1+r.y2)/2,rx=(r.x2-r.x1)/2,ry=(r.y2-r.y1)/2}
+    end
+    local reserved=A.reserve(area,rx,ry,blockers,shape)
+    if not reserved then
+        return reject(tostring(why)..' Required clear footprint: '..(rx*2+1)..' x '..(ry*2+1)..
+            ' tiles ('..area.heading..'). Selected area: '..(area.x2-area.x1+1)..' x '..(area.y2-area.y1+1)..
+            '. Move parked vehicles away from the delivery area or select a larger clear rectangle.')
+    end
+    return reserved
 end
 function S.create(order,player)
     local p=order.placement;local script=getScriptManager():getVehicle(order.script)

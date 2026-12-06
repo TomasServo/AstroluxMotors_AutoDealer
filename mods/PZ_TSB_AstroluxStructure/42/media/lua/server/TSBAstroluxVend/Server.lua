@@ -60,15 +60,6 @@ local function init()
         end})
     payments=Bank.new(db,payments,function() return true end)
     service=Domain.new(db,{now=getTimestamp,
-        requireFunds=function(actor,amount,method)
-            local p=players[actor];if not p then fail('Buyer unavailable.') end
-            local balance=payments:balance(p,method)
-            if balance<amount then
-                local source=method=='cash' and 'carried cash' or 'bank balance'
-                return false,'Purchase rejected: insufficient '..source..'. $'..balance..' available; $'..amount..' required. No order placed or payment taken.'
-            end
-            return true
-        end,
         preflight=function(order) require('TSBAstroluxVend/DeliveryPreflight').verify(order,getScriptManager()) end,
         authorizeDelivery=function(order)
             local attempts=order.payment=='serverBank' and db.bankPayments or db.payments
@@ -245,15 +236,6 @@ local function handle(p,command,args)
         end
         view(p,t,message,nil,args);return
     end
-    local oldOrder=db.orders[actor]
-    if oldOrder and oldOrder.terminal==t.id and oldOrder.status=='queued'
-        and not oldOrder.spawnStarted and not oldOrder.paymentCommitted and not oldOrder.keyIssued and oldOrder.vehicleId==nil then
-        local recovery=require 'TSBAstroluxVend/OrderRecovery'
-        local allowed,reason,manual=recovery.check(db,oldOrder,getCell():getVehicles())
-        if allowed and not manual then
-            recovery.cancel(db,t.id,{confirmed=true,orderActor=actor,orderId=tostring(oldOrder.id)},getCell():getVehicles(),'automatic_no_queue_migration',getTimestamp())
-        end
-    end
     local pending=db.orders[actor]
     if pending and pending.status~='delivered' and (command=='open' or command=='quote' or command=='buy'
         or (command=='deliver' and pending.status~='queued' and pending.status~='paid')) then
@@ -307,7 +289,15 @@ local function handle(p,command,args)
         view(p,t,message,nil,args);return
     end
     if command=='deliver' then
-        view(p,t,'Automatic and queued delivery are disabled. Resolve any old order, then request a fresh quote.',nil,args);return
+        local pending=db.orders[actor]
+        if pending and pending.terminal==t.id and (pending.status=='queued' or pending.status=='paid')then
+            local ready,reason=pcall(require('TSBAstroluxVend/DeliveryPreflight').verify,pending,getScriptManager())
+            if not ready then view(p,t,'Delivery unavailable: '..tostring(reason)..' No delivery attempted.',nil,args);return end
+        end
+        local order=service:deliver(actor,t)
+        local message=order.status=='queued' and 'Order still queued. Keep funds available until a clear delivery space is loaded.'
+            or 'Vehicle delivered; its key is in your inventory.'
+        view(p,t,message,nil,args);return
     end
     if command~='quote' and command~='buy' then fail('Unsupported sales command.') end
     if not Power.available(t) then service.quotes[actor]=nil;view(p,t,Power.message,nil,args);return end
@@ -336,9 +326,9 @@ local function handle(p,command,args)
     if not position then service.quotes[actor]=nil;reply(p,{ok=false,message=why});return end
     if command=='quote' then view(p,t,'Review the quote and confirm within 60 seconds.',service:quote(actor,t,offer,method),args)
     else
-        local order,reason=service:buy(actor,args.token,t,offer,method)
-        if not order then view(p,t,reason,nil,args);return end
-        local message='Vehicle delivered; its key is in your inventory.'
+        local order=service:buy(actor,args.token,t,offer,method)
+        local message=order.status=='queued' and 'Order queued; no payment taken. Keep funds available until a clear delivery space is loaded. Cash is charged after the vehicle is created; bank payment is charged immediately before creation.'
+            or 'Vehicle delivered; its key is in your inventory.'
         view(p,t,message,nil,args)
     end
 end
@@ -411,7 +401,22 @@ end
 Events.OnInitGlobalModData.Add(init)
 Events.OnClientCommand.Add(function(module,command,p,args) if module==C.channel then S.handle(p,command,args) end end)
 function S.deliverQueued()
-    -- Immediate purchases only. Never automatically retry an old unpaid order.
+    init()
+    local online={}
+    if isServer() then
+        local list=getOnlinePlayers();for i=0,list:size()-1 do local p=list:get(i);online[tostring(p:getUsername())]=p end
+    else
+        for i=0,getNumActivePlayers()-1 do local p=getSpecificPlayer(i);if p then online[tostring(p:getUsername())]=p end end
+    end
+    for actor,o in pairs(db.orders) do
+        local p=online[actor];local t=db.terminals[o.terminal]
+        if o.status=='queued' and p and not p:isDead() and t and Power.available(t) then
+            players[actor]=p
+            local ok,why=pcall(service.deliver,service,actor,t)
+            if ok then p:Say('Astrolux vehicle delivered. Its key is in your inventory.')
+            elseif o.status=='hold' then p:Say('Astrolux delivery needs administrator inspection; do not purchase again.') end
+        end
+    end
 end
 local lastDelivery=0
 Events.OnTick.Add(function()

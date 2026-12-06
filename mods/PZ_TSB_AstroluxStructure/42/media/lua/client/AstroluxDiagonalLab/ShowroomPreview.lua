@@ -13,7 +13,6 @@ local M={enabled=false,hidden={},targets={},straight={},doors={},corners={
 }}
 TSBAstroluxShowroomDiagonalPreview=M
 local View=ISUIElement:derive('AstroluxShowroomDiagonalPreview')
-local hiddenAlpha={}
 local lastScan
 local selectedId,selectedX,selectedY
 M.preferenceKey="TSBAstroluxDiagonalAppearance.v1"
@@ -41,23 +40,9 @@ function M.isCornerWindow(o,s)
  return (name=='TSBAstroluxClearGlass_1' and o:getNorth() and (y==0 or y==12) and ending(x))
   or (name=='TSBAstroluxClearGlass_0' and not o:getNorth() and (x==0 or x==12) and ending(y))
 end
-local function dirty(o)
- o:invalidateRenderChunkLevel(FBORenderChunk.DIRTY_OBJECT_MODIFY)
- local sq=o:getSquare()
- if sq then sq:invalidateRenderChunkLevel(FBORenderChunk.DIRTY_REDRAW)end
-end
-local function restoreObject(o,old)
- if o:getObjectIndex()>=0 then
-  o:setDoRender(old)
-  for index,alpha in pairs(hiddenAlpha[o]or {})do
-   o:setAlpha(index,alpha.current);o:setTargetAlpha(index,alpha.target)
-  end
-  dirty(o)
- end
- hiddenAlpha[o]=nil
-end
+local function dirty(o)o:invalidateRenderChunkLevel(FBORenderChunk.DIRTY_OBJECT_MODIFY)end
 function M.restore()
- for o,old in pairs(M.hidden) do restoreObject(o,old)end
+ for o,old in pairs(M.hidden) do if o:getObjectIndex()>=0 then o:setDoRender(old);dirty(o)end end
  M.hidden={};M.targets={};M.straight={};M.doors={};lastScan=nil
 end
 function M.discover(s)
@@ -78,8 +63,8 @@ function M.discover(s)
    end end
   end
  end end
- for o,old in pairs(M.hidden)do if not found[o] and not straight[o]then
-  restoreObject(o,old);M.hidden[o]=nil
+ for o,old in pairs(M.hidden)do if not found[o]then
+  if o:getObjectIndex()>=0 then o:setDoRender(old);dirty(o)end;M.hidden[o]=nil
  end end
  M.targets=found;M.straight=straight;M.doors=doors
 end
@@ -92,24 +77,16 @@ function M.update()
  for o in pairs(M.targets)do
   if M.isCornerWindow(o,s)then
    if M.hidden[o]==nil then M.hidden[o]=o:getDoRender() end
-   local changed=false
-   -- Match ReleaseNativeView: exclude the pane from rendering rather than
-   -- continually forcing alpha, which the native cutaway pass recalculates.
-   if o:getDoRender()then o:setDoRender(false);changed=true end
-   if changed then dirty(o)end
+   if o:getDoRender()then o:setDoRender(false);dirty(o)end
   end
  end
- -- NativeGlassFrames already supplies these exact straight-window frames.
- -- Retaining the source artwork also invokes the engine's interior cutaway
- -- outline pass. Hide only intact owned window art; retain the IsoWindows,
- -- collision, broken-glass artwork, and moving door leaves.
- for o in pairs(M.straight)do if o:getObjectIndex()>=0 then
-  if not o:isDestroyed()then
-   if M.hidden[o]==nil then M.hidden[o]=o:getDoRender()end
-   if o:getDoRender()then o:setDoRender(false);dirty(o)end
-  elseif M.hidden[o]~=nil then
-   restoreObject(o,M.hidden[o]);M.hidden[o]=nil
-  end
+ -- Preserve the provider's visibility treatment on the retained straight glass.
+ for o in pairs(M.straight)do if o:getObjectIndex()>=0 and not o:isDestroyed()then
+  local changed=false
+  if not o:getDoRender()then o:setDoRender(true);changed=true end
+  if o:getAlpha(0)~=1 or o:getTargetAlpha(0)~=1 then o:setAlphaAndTarget(0,1);changed=true end
+  if o:isSceneCulled()then o:setSceneCulled(false);changed=true end
+  if changed then dirty(o)end
  end end
 end
 -- Re-read the selected layout when the active showroom changes or reloads.

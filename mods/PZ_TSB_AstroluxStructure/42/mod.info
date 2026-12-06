@@ -1,9 +1,9 @@
 name=Astrolux Motors Auto Dealer
 id=PZ_TSB_AstroluxStructure
 author=TomasServo
-modversion=1.0.0
+modversion=0.6.6-test-price
 versionMin=42.21.0
-description=Astrolux Motors Auto Dealer 1.0: furnished dealership tower, vehicle sales and trade-ins. Automatic default-site placement; administrator controls for additional towers. Multiplayer remains experimental. Back up existing saves.
+description=Astrolux Motors Auto Dealer development candidate: dealership and integrated twelve-bay tower. Tower placement remains restricted to the existing test world pending release audit. Existing mod ID retained for save compatibility.
 
 pack=TSBAstroluxDisplay
 tiledef=TSBAstroluxDisplay 7981
@@ -39,17 +39,14 @@ tiledef=TSBAstroluxMotorsSign 7986
 pack=TSBAstroluxCeiling
 tiledef=TSBAstroluxCeiling 7993
 pack=TSBAstroluxGroundPillar
-tiledef=TSBAstroluxGroundPillar 7994
+tiledef=TSBAstroluxGroundPillar 8010
 
 pack=TSBAstroluxKioskScreenOff
 
 # Integrated accepted corner/floor/frame assets. Preserve saved tile IDs.
 pack=TSBAstroluxDiagonalPillar
-tiledef=TSBAstroluxDiagonalPillar 7995
+tiledef=TSBAstroluxDiagonalPillar 8011
 pack=TSBAstroluxOctagonFloor
-tiledef=TSBAstroluxOctagonFloor 7996
+tiledef=TSBAstroluxOctagonFloor 8012
 pack=TSBAstroluxGlassFrame
 tiledef=TSBAstroluxGlassFrame 7997
-pack=TSBAstroluxKioskGlow
-pack=TSBAstroluxKioskDigits
-tiledef=TSBAstroluxKioskDigits 7999

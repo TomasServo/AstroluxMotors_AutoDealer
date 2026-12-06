@@ -1,4 +1,5 @@
-if isClient() then return end
+-- Placement helpers are server-authoritative; do not load them on multiplayer clients.
+if isClient()then return end
 local S=require 'TSBAstroluxStructure/EntranceSigns'
 local original=S.plan
 S.plan=function(r)

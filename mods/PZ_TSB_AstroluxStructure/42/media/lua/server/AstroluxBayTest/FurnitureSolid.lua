@@ -72,13 +72,17 @@ function F.update()
      end
     end
    end
-   -- Retired square-corner supports: remove only this tower's tagged
-   -- helpers, including invisible blockers. Diagonal structural girders
-   -- and furniture are separate objects and must remain untouched.
+   -- Native solid-tile collision for the four decorative ground supports.
+   -- Never install a new blocker underneath a character or corpse.
    local pillar=(dx==0 or dx==12) and (dy==0 or dy==12)
-   if pillar then
+   if pillar and require('AstroluxBayTest/CornerCanopyStyle').active()then
+    -- Remove only this tower's two generated support helpers per corner.
+    -- Do not leave an invisible collision blocker; furniture helpers stay separate.
     ensure(sq,'pillar',s.recordId,false,'TSBAstroluxBayCollision_2')
     ensure(sq,'pillarArt',s.recordId,false,'TSBAstroluxGroundPillar_0')
+   elseif pillar and not doorway and sq:getMovingObjects():size()==0 and sq:getStaticMovingObjects():size()==0 then
+    ensure(sq,'pillar',s.recordId,true,'TSBAstroluxBayCollision_2')
+    ensure(sq,'pillarArt',s.recordId,true,'TSBAstroluxGroundPillar_'..((dx==12 and 1 or 0)+(dy==12 and 2 or 0)))
    end
    if not blocks or doorway or (sq:getMovingObjects():size()==0 and sq:getStaticMovingObjects():size()==0)then
     ensure(sq,'furniture',s.recordId,blocks and not doorway,'TSBAstroluxBayCollision_2')

@@ -1,4 +1,5 @@
-if isClient() then return end
+-- This legacy authoring initializer requires server-only placement modules.
+if isClient()then return end
 local W=require 'AstroluxBayTest/TestWorld'
 local B=require 'AstroluxBayTest/ShowroomBuilder12'
 local F=require 'AstroluxBayTest/ShowroomFurnishings12'
