@@ -11,6 +11,7 @@ local railMask=require 'AstroluxBayTest/RailMask'
 local frameSegments=require 'AstroluxBayTest/FrameOcclusion'
 local cutaway=require 'AstroluxBayTest/StackCutaway'
 local exteriorCutaway=require 'AstroluxBayTest/ExteriorCutaway'
+local inspection=require 'TSBAstroluxStructure/CarCubeInspection'
 local cutawayRunPerLevel=nil
 require 'ISUI/ISUIElement'
 require 'ISUI/ISToolTip'
@@ -242,14 +243,15 @@ function Glass:renderSite(record)
     assert(diagonal>0 and rise>0,'Unsupported tower cutaway projection')
     cutawayRunPerLevel=rise/diagonal
    end
+   local inspectedLevel=inspection.levelFor(record)
    local obscured=exteriorCutaway.hidesPlayer(p:getX(),p:getY(),p:getZ(),x,y,12,cutawayRunPerLevel)
-   if obscured and p:getX()>=x and p:getX()<x+12 and p:getY()>=y and p:getY()<y+12 then
+   if inspectedLevel==nil and obscured and p:getX()>=x and p:getX()<x+12 and p:getY()>=y and p:getY()<y+12 then
     roofRim.draw(self,x,y,0,'rear',true)
     roofRim.draw(self,x,y,0,'front',true)
    end
    -- Corner ceilings are intentionally absent; their upper squares may unload.
    -- Gate the decorative tower on the permanent ground footprint instead.
-   if not obscured and getCell():getGridSquare(x+10,y+10,0) then
+   if (inspectedLevel~=nil or not obscured) and getCell():getGridSquare(x+10,y+10,0) then
     -- Corner framing is sorted with each car level.
     -- Complete each story from rear bays to front bays before the next story.
     local vehicles={
@@ -258,8 +260,11 @@ function Glass:renderSite(record)
      {'AstroluxBaySportsNorth','AstroluxBaySmall02West','AstroluxBayPickupVanEast','AstroluxBayVanSouth'},
     }
     for level=0,2 do
+     if inspectedLevel==nil or inspectedLevel==level then
+     if inspectedLevel==nil then
      measured('canopies',roofRim.draw,self,x,y,level,'rear')
     measured('core',serviceCore.draw,self,x,y,level)
+     end
      local names=vehicles[level+1]
      local bays={{3,0,northStructure=true},{0,3,rotated=true,westStructure=true},{9,3,rotated=true},{3,9}}
      for i,b in ipairs(bays) do
@@ -267,7 +272,8 @@ function Glass:renderSite(record)
       -- keep both hidden, including the accepted middle-tier north frame.
       local showBay=i>2 or (i==1 and record.northCarCubesEnabled==true)
        or (i==2 and record.westCarCubesEnabled==true)
-      local northFrameOnly=i==1 and level==1 and not showBay
+      if inspectedLevel~=nil and i>2 then showBay=false end
+      local northFrameOnly=inspectedLevel==nil and i==1 and level==1 and not showBay
       if showBay or northFrameOnly then
       measured('bays',self.drawPanes,self,{siteX=x+b[1],siteY=y+b[2],stackRevision=1,layerVisible={Frame=true},previewBay=true,
        vehicleImages=s.vehicleImages,northFrameOnly=northFrameOnly,glassOverlay=s.glassOverlay,bayDetails=s.bayDetails,fixtureLights=s.fixtureLights,platformStyleTest=s.platformStyleTest,
@@ -275,9 +281,10 @@ function Glass:renderSite(record)
        noGlassRoof=true,previewTexture='media/textures/'..names[i]..'.png'})
       end
      end
-    measured('canopies',roofRim.draw,self,x,y,level,'front')
+    if inspectedLevel==nil then measured('canopies',roofRim.draw,self,x,y,level,'front')end
+     end
     end
-    measured('roof',roofCap.draw,self,x,y)
+    if inspectedLevel==nil then measured('roof',roofCap.draw,self,x,y)end
     if profile then
      profile.frames=profile.frames+1
      if profile.frames>=120 then

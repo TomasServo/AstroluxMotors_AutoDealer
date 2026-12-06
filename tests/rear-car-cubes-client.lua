@@ -97,6 +97,8 @@ local obscured=false
 package.loaded['AstroluxBayTest/ExteriorCutaway']={hidesPlayer=function()return obscured end}
 IsoUtils={YToScreen=function(xx,yy,zz)return (xx+yy)*32-zz*96 end}
 function getCell()return {getGridSquare=function()return {}end}end
+local inspectionLevel=nil
+package.loaded['TSBAstroluxStructure/CarCubeInspection']={levelFor=function()return inspectionLevel end}
 local Glass=require('TSBAstroluxStructure/ReleaseVisual').Glass
 local drawn={};local panel=setmetatable({drawPanes=function(_,s)drawn[#drawn+1]=s end},{__index=Glass})
 local function counts(record)
@@ -128,6 +130,12 @@ end end
 local shown={x=100,y=100,northCarCubesEnabled=true,westCarCubesEnabled=true}
 local c=counts(shown);assert(c.north==3 and c.west==3)
 c=counts(original);assert(c.north==0 and c.west==0,'One tower cannot inherit the previous tower display choices')
+for level=0,2 do
+ inspectionLevel=level;c=counts(shown)
+ assert(c.north==1 and c.west==1 and c.east==0 and c.south==0,'Inspection isolates one rear tier')
+ for _,bay in ipairs(drawn)do assert(bay.levelOffset==level)end
+end
+inspectionLevel=nil;c=counts(shown);assert(c.north==3 and c.west==3 and c.east==3 and c.south==3,'Closing restores every enabled bay')
 obscured=true;c=counts(shown);assert(#drawn==0,'Existing player cutaway must still hide the decorative tower')
 obscured=false;z=1;c=counts(shown);assert(#drawn==0,'Existing floor visibility must remain unchanged')
 print('PASS: per-tower north/west cube menus, exact commands, permissions, defaults, three-bay rendering and player cutaway')
