@@ -1,8 +1,8 @@
--- Tenfold durability for owned Astrolux glass, once per native pane.
+-- Fifty times the previous 10x durability, with one full repair for this upgrade.
 -- Native explicit player smash actions still bypass window health.
 if isClient() then return end
 local Records=require 'TSBAstroluxStructure/Records'
-local M={key='TSBAstroluxGlassStrengthV1',multiplier=10}
+local M={key='TSBAstroluxGlassStrengthV2',multiplier=500}
 local function owned(o,md)
  local sq=o:getSquare();if not sq or sq:getZ()<0 or sq:getZ()>7 then return false end
  for _,r in ipairs(Records.all())do
@@ -17,12 +17,15 @@ function M.apply(o)
  if not o or not instanceof(o,'IsoWindow') then return false end
  local md=o:getModData()
  if (md.TSBAstroluxStructureKind~='window' and md.TSBAstroluxStructureKind~='entranceWindow')
-  or md[M.key]~=nil or not owned(o,md) or o:isDestroyed() then return false end
+  or md[M.key]~=nil or not owned(o,md) then return false end
+ -- Native repair restores maxHealth without constructing a temporary window
+ -- that would reroute the real wall's collision to the temporary pane.
+ local previous=o:getHealth()
+ o:setSmashed(false)
  local health=o:getHealth()
- if type(health)~='number' or health<=0 or health>214748364 then return false end
- -- Multiply remaining durability, preserving prior damage rather than repairing it.
- o:setHealth(health*M.multiplier)
- md[M.key]={owner=md.TSBAstroluxStructure,multiplier=M.multiplier,previousHealth=health}
+ if type(health)~='number' or health<=0 or health>4294967 then return false end
+ o:setGlassRemoved(false);o:setHealth(health*M.multiplier)
+ md[M.key]={owner=md.TSBAstroluxStructure,multiplier=M.multiplier,previousHealth=previous,baseHealth=health}
  o:transmitModData();o:sync()
  return true
 end

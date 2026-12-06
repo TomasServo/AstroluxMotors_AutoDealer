@@ -122,6 +122,7 @@ function M.handle(p,command,args)
     require('TSBAstroluxStructure/ReleaseAssembly').finish(r)
     require('TSBAstroluxStructure/ReleaseAssembly').publish(r)
     r.status='ready';entry.status='ready'
+    require('TSBAstroluxStructure/PlacementGlass').clean(r)
    end)
    if not placed then
     entry.status='hold';entry.error=tostring(err)
@@ -129,6 +130,8 @@ function M.handle(p,command,args)
     if r then r.releaseTower=1;r.status='hold' end
     M.broadcast();error('Placement held for inspection: '..tostring(err))
    end
+   if not require('TSBAstroluxVend/ParkingLayout').apply(ModData.getOrCreate('TSBAstroluxVend.State.v1'),r)then print('[Astrolux parking] Delivery layout deferred: kiosks unavailable or orders pending.')end
+   require('TSBAstroluxVend/ParkingCleanup').placed(r)
    M.broadcast();reply(p,'result',{ok=true,message='Astrolux tower placed. Configure delivery zones in its kiosks.'});return
   elseif command=='restoreDecor'then
    local r=active(p,args)
@@ -173,6 +176,7 @@ function M.handle(p,command,args)
     end)
     if not resumed then record.status='hold';entry.status='hold';entry.error=tostring(err);error(err)end
     record.status='ready';entry.status='ready'
+    require('TSBAstroluxStructure/PlacementGlass').clean(record)
    elseif args.action=='clear'then
     for dx=-1,13 do for dy=-1,13 do
      assert(getCell():getGridSquare(entry.x+dx,entry.y+dy,0),'Load the complete held site first')

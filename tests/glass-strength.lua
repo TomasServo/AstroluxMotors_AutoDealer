@@ -13,26 +13,28 @@ local function pane(h,kind,owner,x)
  function o:isDestroyed()return self.broken==true end
  function o:getHealth()return self.health end
  function o:setHealth(v)self.health=v end
+ function o:setSmashed(v)self.broken=v;self.health=self.baseHealth or 50 end
+ function o:setGlassRemoved(v)self.glassRemoved=v end
  function o:transmitModData()end
  function o:sync()self.syncs=self.syncs+1 end
  return o
 end
 local G=require 'TSBAstroluxStructure/GlassStrength'
-local a=pane(50);assert(G.apply(a) and a.health==500 and a.syncs==1)
-assert(not G.apply(a) and a.health==500 and a.syncs==1)
-a.health=490;assert(not G.apply(a) and a.health==490)
+local a=pane(50);assert(G.apply(a) and a.health==25000 and a.syncs==1)
+assert(not G.apply(a) and a.health==25000 and a.syncs==1)
+a.health=24990;assert(not G.apply(a) and a.health==24990)
 -- Persisted object state must not multiply again after reload.
 package.loaded['TSBAstroluxStructure/GlassStrength']=nil;G=require 'TSBAstroluxStructure/GlassStrength'
-assert(not G.apply(a) and a.health==490)
-local damaged=pane(20);assert(G.apply(damaged) and damaged.health==200)
-local double=pane(100);assert(G.apply(double) and double.health==1000)
+assert(not G.apply(a) and a.health==24990)
+local damaged=pane(20);assert(G.apply(damaged) and damaged.health==25000)
+local double=pane(100);double.baseHealth=100;assert(G.apply(double) and double.health==50000)
 local entrance=pane(50);entrance.md.TSBAstroluxStructureKind='entranceWindow';assert(G.apply(entrance))
-for _,o in ipairs({pane(50,'IsoDoor'),pane(50,'IsoWindow','foreign'),pane(50,nil,nil,500),pane(0)})do assert(not G.apply(o))end
+for _,o in ipairs({pane(50,'IsoDoor'),pane(50,'IsoWindow','foreign'),pane(50,nil,nil,500)})do assert(not G.apply(o))end
 local high=pane(50);high.z=8;assert(not G.apply(high))
 local below=pane(50);below.z=-1;assert(not G.apply(below))
-local broken=pane(50);broken.broken=true;assert(not G.apply(broken) and broken.health==50)
+local broken=pane(50);broken.broken=true;assert(G.apply(broken) and broken.health==25000 and not broken.broken)
 local decorative=pane(50);decorative.md.TSBAstroluxStructureKind='glassFrameVisual';assert(not G.apply(decorative))
-local fresh=pane(50);callbacks.OnObjectAdded(fresh);assert(fresh.health==500)
+local fresh=pane(50);callbacks.OnObjectAdded(fresh);assert(fresh.health==25000)
 local sq={getObjects=function()return {size=function()return 1 end,get=function()return fresh end}end}
-callbacks.LoadGridsquare(sq);assert(fresh.health==500)
-print('PASS: tenfold owned glass durability, damage preservation, reload idempotence, entrance glass, event paths and exclusions for broken/foreign/decorative/non-window objects')
+callbacks.LoadGridsquare(sq);assert(fresh.health==25000)
+print('PASS: 50x prior strength, full initial repair, subsequent damage preservation, reload idempotence, entrance glass, event paths and exclusions for foreign/decorative/non-window objects')

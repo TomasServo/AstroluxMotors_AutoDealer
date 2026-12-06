@@ -20,6 +20,14 @@ function R.get(id)
  if not R.available(id)then error('Selected bank is unavailable. Refresh and choose a payment method; no automatic cash charge.',0)end
  return R.providers[id]
 end
+function R.tsbExpected()
+ if SpacebarEconomyServer~=nil then return true end
+ if type(getActivatedMods)=='function' then
+  local mods=getActivatedMods()
+  return mods and (mods:contains('PZ_TSB_Economy') or mods:contains('TSB_Economy')) or false
+ end
+ return false
+end
 -- Optional TSB adapter: inspect capabilities lazily, never require its mod.
 R.register('tsb',{
  label='TSB Banking',

@@ -93,6 +93,7 @@ function S.choose(db,t,own,scriptName,soft)
         rx,ry=math.max(rx,stored.rx or rx),math.max(ry,stored.ry or ry)
         local p={x=stored.x,y=stored.y,rx=rx,ry=ry,heading=area.heading,areaRevision=area.revision,gap=area.gap or 0,rowGap=area.rowGap}
         p.footprint=shape(p)
+        if A.isPaintedArea(area) and A.isPaintedBay(area,p) then p.paintedBay=true end
         if not A.contains(area,p) or not S.clear(db,p,own,blockers) then
             if own.status=='queued' then
                 local ready=A.find(area,rx,ry,S.regions(),function(q) return S.clear(db,q,own,blockers) end,shape)
@@ -114,12 +115,25 @@ function S.create(order,player)
     local dir=IsoDirections[p.heading]
     local sq=getCell():getGridSquare(p.x,p.y,0)
     if not sq or not dir then error('Reserved spawn square is unavailable.',0) end
-    local vehicle=SpawnDefaults.create(order.script,function() return addVehicleDebug(order.script,dir,nil,sq) end)
+    local painted=p.paintedBay~=nil
+    local centeredVehicle
+    local function centerBeforePhysics(v)
+        if v:getScriptName()==order.script and v:getX()==p.x and v:getY()==p.y then
+            v:setX(p.x+.5);v:setY(p.y+.5);centeredVehicle=v
+        end
+    end
+    if painted then Events.OnSpawnVehicleStart.Add(centerBeforePhysics)end
+    local ok,vehicle=pcall(SpawnDefaults.create,order.script,function() return addVehicleDebug(order.script,dir,nil,sq) end)
+    if painted then Events.OnSpawnVehicleStart.Remove(centerBeforePhysics)end
+    if not ok then error(vehicle,0)end
     if not vehicle then error('Native vehicle creation failed.',0) end
     -- Record identity immediately: any later failure is held, never respawned.
     order.vehicleId=vehicle:getId()
     vehicle:getModData().TSBAstroluxVendOrder=order.id;vehicle:transmitModData()
     if not vehicle:getSquare() then error('Native vehicle was not placed.',0) end
+    if painted and (centeredVehicle~=vehicle or math.abs(vehicle:getX()-p.x-.5)>.001 or math.abs(vehicle:getY()-p.y-.5)>.001)then
+        error('Native parking-bay centering failed; order held for inspection.',0)
+    end
     -- Vanilla debug creation adds +/-0.2 radians. Remove that variation with
     -- native degree-based setAngles, using the same direction-to-yaw convention.
     vehicle:setDir(dir)

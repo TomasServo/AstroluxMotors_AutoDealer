@@ -20,6 +20,7 @@ local function eligible(o,z)
  if s:getSpriteGrid()then return false,'Multi-tile object: move it intact'end
  return true,'Empty object / vegetation'
 end
+M.eligible=eligible -- Shared exact classification for fixed-site automatic preparation.
 function M.scan(p,x,y)
  if not Access.allowed(p)then return nil,'Administrator access required'end
  if not integer(x)or not integer(y)or p:getZ()~=0 or(p:getX()-x)^2+(p:getY()-y)^2>900 then return nil,'Choose ground within 30 tiles'end

@@ -1,4 +1,4 @@
--- New two-corner area model. No tower offsets, parking slots or painted bays.
+-- Two-corner areas, with fixed painted-bay centers for the two verified default rows.
 local diagonal=math.sqrt(0.5)
 local A={directions={'N','NE','E','SE','S','SW','W','NW'},
  labels={'North (N)','Northeast (NE)','East (E)','Southeast (SE)','South (S)','Southwest (SW)','West (W)','Northwest (NW)'},
@@ -40,13 +40,44 @@ function A.dimensions(script,heading)
 end
 function A.measure(script,heading)
     local rx,ry=A.dimensions(script,heading)
-    -- Native debug creation centers the car in its selected tile. Include the
+    -- Placement geometry uses tile centers (explicitly enforced for painted bays). Include the
     -- center tile's half width before adding surrounding footprint tiles.
     return math.max(1,math.ceil(rx-0.5)),math.max(1,math.ceil(ry-0.5))
 end
 function A.contains(area,p)
+    if A.isPaintedArea(area) then return A.isPaintedBay(area,p) end
     return p and p.heading==area.heading and p.x-p.rx>=area.x1 and p.x+p.rx<=area.x2
         and p.y-p.ry>=area.y1 and p.y+p.ry<=area.y2
+end
+function A.isPaintedArea(area)
+    return area and area.y1==3049 and area.y2==3067 and
+        ((area.x1==13581 and area.x2==13590) or (area.x1==13597 and area.x2==13606))
+end
+function A.isPaintedBay(area,p)
+    if not p or (area.heading~='E' and area.heading~='W') or p.heading~=area.heading then return false end
+    local row=(p.y-area.y1-1)/3
+    if not ((p.x==area.x1+2 or p.x==area.x1+7) and row>=0 and row<=5 and row==math.floor(row))then return false end
+    if p.footprint and #p.footprint>=3 then
+        for _,v in ipairs(p.footprint)do
+            if math.abs(v.x-(p.x+.5))>2.5 or math.abs(v.y-(p.y+.5))>1.5 then return false end
+        end
+        return true
+    end
+    return p.rx<=2 and p.ry<=1
+end
+function A.paintedBays(area,rx,ry,shape)
+    if area.heading~='E' and area.heading~='W' then return {},'Painted bays require vehicles to face east or west.' end
+    local slots={}
+    -- Lines are spaced three tiles apart, with two five-tile-deep facing rows.
+    -- Native world centers are p.x+.5,p.y+.5, independent of vehicle dimensions.
+    for row=0,5 do for column=0,1 do
+        local p={x=area.x1+2+column*5,y=area.y1+1+row*3,rx=rx,ry=ry,
+            heading=area.heading,areaRevision=area.revision,gap=area.gap or 0,rowGap=area.rowGap,paintedBay=row*2+column+1}
+        if shape then p.footprint=shape(p)end
+        if not A.isPaintedBay(area,p)then return {},'This vehicle cannot fit safely inside one painted parking bay.' end
+        slots[#slots+1]=p
+    end end
+    return slots
 end
 local function hull(points)
  table.sort(points,function(a,b)return a.x<b.x or (a.x==b.x and a.y<b.y)end)
@@ -149,6 +180,16 @@ end
 -- Iterate only streamed map intersections. Work never scales with the size of
 -- an unloaded rectangle, even if its opposite corners span an entire map.
 function A.find(area,rx,ry,regions,clear,shape)
+    if A.isPaintedArea(area) then
+        local slots,why=A.paintedBays(area,rx,ry,shape)
+        for _,p in ipairs(slots)do for _,r in ipairs(regions)do
+            if p.x-rx>=r.x1 and p.x+rx<=r.x2 and p.y-ry>=r.y1 and p.y+ry<=r.y2 then
+                if clear(p)then return p end
+                break
+            end
+        end end
+        return nil,why or 'No clear, loaded painted bay is available. Cars are never placed between parking lines.'
+    end
     if area.x2-area.x1+1<rx*2+1 or area.y2-area.y1+1<ry*2+1 then
         return nil,'Selected vehicle does not fit this area. Enlarge it or choose a smaller vehicle.'
     end
@@ -179,6 +220,14 @@ function A.find(area,rx,ry,regions,clear,shape)
     return nil,'No clear, loaded space fits this vehicle. Visit/load the spawn area and clear obstructions; no payment was taken.'
 end
 function A.reserve(area,rx,ry,blockers,shape)
+    if A.isPaintedArea(area) then
+        for _,p in ipairs(A.paintedBays(area,rx,ry,shape))do
+            local blocked=false
+            for _,b in ipairs(blockers)do if A.overlap(p,b)then blocked=true;break end end
+            if not blocked then p.deferred=true;return p end
+        end
+        return nil
+    end
     if area.x2-area.x1+1<rx*2+1 or area.y2-area.y1+1<ry*2+1 then return nil end
     local ox,oy=area.x1+rx,area.y1+ry
     local xs,ys={[ox]=true,[area.x2-rx]=true},{[oy]=true,[area.y2-ry]=true}

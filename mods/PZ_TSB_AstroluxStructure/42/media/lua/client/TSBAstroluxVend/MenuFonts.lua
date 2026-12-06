@@ -1,7 +1,7 @@
 -- Local kiosk policy. Never change UIFont or the player's global options.
--- B42 Code (16px line) and Dialogue (20px line) have no size-option variants.
+-- Use the native bold Dialogue face for these 28px controls; Code is a thin debug font.
 local native=UIFont or {}
-local M={Small=native.Code or native.Small,Medium=native.Dialogue or native.Medium,Large=native.Dialogue or native.Large}
+local M={Small=native.Dialogue or native.Small,Medium=native.Dialogue or native.Medium,Large=native.Dialogue or native.Large}
 function M.fit(text,width)
  text=tostring(text or "")
  local tm=getTextManager()

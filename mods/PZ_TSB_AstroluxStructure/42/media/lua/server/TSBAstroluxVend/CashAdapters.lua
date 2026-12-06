@@ -17,21 +17,24 @@ function R.collect(player)
  return false
 end
 R.register('tsb',{
- detect=function()return SpacebarEconomyServer~=nil and type(SpacebarEconomyServer.vendingCash)=='function' end,
+ detect=function()return require('TSBAstroluxVend/BankAdapters').tsbExpected() end,
  collect=function(player)
   local bank=SpacebarEconomyServer
+  assert(bank and type(bank.vendingCash)=='function','TSB cash provider unavailable. No standalone fallback while TSB Economy is active.')
   -- Respect an economy inspection hold, without creating an account.
   assert(type(bank.serviceBalance)=='function','TSB economy bridge unavailable.')
   bank.serviceBalance(tostring(player:getUsername()))
   local expected=bank.vendingCash(player)
-  local root=player:getInventory();local bills,seen={},{}
+  local root=player:getInventory();local bills,bundles,seen={},{},{}
   local function collect(container)
    if seen[container]then return end;seen[container]=true
    local items=container:getItems()
    for i=0,items:size()-1 do
     local item=items:get(i)
-    if item:getFullType()=='Base.Money' and not item:isEquipped()then
-     bills[#bills+1]={item=item,container=container,value=1}
+    local value=item:getFullType()=='Base.MoneyBundle' and 100 or (item:getFullType()=='Base.Money' and 1 or nil)
+    if value and not item:isEquipped()then
+     local target=value==100 and bundles or bills
+     target[#target+1]={item=item,container=container,value=value}
     end
    end
   end
@@ -43,8 +46,8 @@ R.register('tsb',{
     or kind=='Base.Wallet_Female' or kind=='Base.Wallet_Hide'
   end)
   for i=0,wallets:size()-1 do collect(wallets:get(i):getInventory())end
-  assert(type(expected)=='table' and expected.total==#bills,'TSB wallet balance changed or cash rules differ. Refresh before purchasing.')
-  return bills,{},#bills
+  assert(type(expected)=='table' and expected.total==#bills+100*#bundles,'TSB wallet balance changed or cash rules differ. Refresh before purchasing.')
+  return bills,bundles,#bills+100*#bundles
  end,
 })
 return R

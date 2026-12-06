@@ -1,3 +1,7 @@
+Current deployed upgrade: 500x native health, which is50x the previous10x setting. All40 live panes verified at25000health; initial upgrade repairs panes once, subsequent damage is retained. See MAIN-REPAIR-VERIFICATION-20261205.md.
+
+Historical initial implementation record follows.
+
 # Astrolux glass durability — 2026-12-05
 
 User request: glass walls are too weak; make them x10 strength.

@@ -11,7 +11,7 @@ function U.install(Panel,request,send,Client)
  UIFont.bind(Panel)
  function Panel:selectZone(editSaved)
   local s=self
-  if not s.adminPricing or not Access.allowed(s.player)then s.message='Administrator access required.';return end
+  if not s.adminPricing or not require('TSBAstroluxVend/AdminAccess').allowed(s.player)then s.message='Administrator access required.';return end
    local gap,why=Areas.spacing(tonumber(s.zoneGap:getText()));if not tonumber(s.zoneGap:getText()) or gap==nil then s.message=why or 'Enter car spacing in tiles.';return end
    local rows=tonumber(s.zoneRowGap:getText());if not rows or Areas.spacing(rows)==nil then s.message='Enter a non-negative row gap.';return end
    local p,terminal,heading=s.player,s.zoneTerminal,Areas.directions[s.zoneDirection.selected]
@@ -28,7 +28,7 @@ function U.install(Panel,request,send,Client)
   local function widget(group,w)UIFont.control(w);w:initialise();self:addChild(w);self.groups[group][#self.groups[group]+1]=w;return w end
   local function button(group,x,y,w,label,fn)return widget(group,UIFont.button(x,y,w,28,label,self,fn))end
   local function tab(x,label,name,width)local b=UIFont.button(x,60,width or 125,28,label,self,function(s)if name=='admin'then s:updateAdmin(s.adminPricing)end;s:showTab(name)end);b:initialise();if name=='zone' or name=='admin'then b.backgroundColor={r=0,g=136/255,b=240/255,a=1};b.backgroundColorMouseOver={r=0,g=160/255,b=1,a=1};b.borderColor={r=0,g=240/255,b=248/255,a=1}end;self:addChild(b);return b end
-  tab(20,'Vehicles','vehicles');tab(155,'Accessories','equipment');tab(290,'Trade-Ins','trade');tab(425,'Settings','personal',110);self.zoneButton=tab(545,'Delivery Zone','zone');self.zoneButton:setVisible(false);self.zoneButton:setVisible(false);self.adminButton=tab(680,'Admin','admin');self.adminButton:setVisible(false)
+  tab(20,'Vehicles','vehicles');tab(155,'Accessories','equipment');tab(290,'Trade-Ins','trade');tab(425,'Settings','personal',110);self.zoneButton=tab(545,'Delivery Zone','zone');self.zoneButton:setVisible(false);self.adminButton=tab(680,'Admin','admin');self.adminButton:setVisible(false)
   local cashItem=getScriptManager():getItem('Base.Money')
   self.cashBalanceIcon=cashItem and cashItem:getNormalTexture() or getTexture('Item_Money_Stack')
   self.bankBalanceIcon=getTexture('Item_Money_Stack')
@@ -40,7 +40,6 @@ function U.install(Panel,request,send,Client)
   button('vehicles',20,255,215,'Previous Page',function(s)s.page=math.max(1,(s.page or 1)-1);request(s,'open')end)
   button('vehicles',245,255,215,'Next Page',function(s)s.page=math.min(s.pages or 1,(s.page or 1)+1);request(s,'open')end)
   button('vehicles',20,350,440,'Refresh / Check Order',function(s)request(s,'open')end)
-  -- Immediate purchases only; there is no queued-delivery retry control.
   TradeSelection.create(self,widget,button,request)
   self.zoneDirection=widget('zone',ISComboBox:new(250,215,260,28,self,function(s)if s.zoneView and s.zoneView:isSelected(1) then s:previewZone()end end))
   for _,label in ipairs(Areas.labels)do self.zoneDirection:addOption(label)end
@@ -123,6 +122,19 @@ function U.install(Panel,request,send,Client)
    end,s.player:getPlayerNum())
    modal:initialise();modal:addToUIManager();modal:bringToTop()
   end)
+  self.zoneRemoval=widget('zone',ISComboBox:new(20,645,450,28,self,function()end))
+  self.zoneRemoveVehicle=button('zone',490,645,470,'Delete Selected Empty Vehicle...',function(s)
+   local row=s.removalRows and s.removalRows[s.zoneRemoval.selected]
+   if not row then s.message='Refresh Delivery Zone to list vehicles.';return end
+   if not row.token then s.message=row.blocked or 'This vehicle is protected.';return end
+   require 'ISUI/ISModalRichText'
+   local args={confirmed=true,token=row.token};for k,v in pairs(s.location)do args[k]=v end
+   local submitted=false
+   local modal=ISModalRichText:new(100,100,680,240,'Permanently delete '..row.label..'? <LINE> This cannot be undone. Only this selected vehicle will be removed. No money changes hands. Occupants, cargo, towing and ownership records are checked again by the server.',true,nil,function(_,b)
+    if b.internal=='YES' and not submitted then submitted=true;send(s.player,'vehicleRemove',args)end
+   end,s.player:getPlayerNum())
+   modal:initialise();modal:addToUIManager();modal:bringToTop()
+  end)
   self.zoneView.tooltip='Local saved-zone overlay while this tab is open. Does not change the yellow border or save edits.'
   self.equipmentPage=1
   button('equipment',20,475,215,'Previous Accessories',function(s)s.equipmentPage=math.max(1,s.equipmentPage-1);s:showTab('equipment')end)
@@ -142,12 +154,15 @@ function U.install(Panel,request,send,Client)
   self.confirm:setBackgroundColorMouseOverRGBA(0.12,0.52,0.18,1)
   self.confirm:setBorderRGBA(0.25,0.75,0.32,1)
   self.confirm:setEnable(false)
-  local close=UIFont.button(20,700,940,28,'Close',self,function(s)s:close()end);close:initialise();self:addChild(close)
+  self.statusPanel=ISRichTextPanel:new(20,705,940,70)
+  self.statusPanel:initialise();self.statusPanel.defaultFont=UIFont.Small;self.statusPanel.background=false;self.statusPanel.autosetheight=false;self.statusPanel.clip=true
+  self.statusPanel:setMargins(0,0,14,0);self.statusPanel.textR=1;self.statusPanel.textG=.9;self.statusPanel.textB=.7;self.statusPanel:addScrollBars();self:addChild(self.statusPanel)
+  local close=UIFont.button(20,790,940,28,'Close',self,function(s)s:close()end);close:initialise();self:addChild(close)
   self:showTab('vehicles')
  end
  function Panel:showTab(tab)
   if self.personalView then if self.activeTab=='personal' and tab~='personal'then self.personalView:save()end;if tab=='personal'then self.personalView:refresh()end end
-  if (tab=='admin'or tab=='zone')and (not self.adminPricing or not Access.allowed(self.player))then tab='vehicles'end
+  if (tab=='admin'or tab=='zone')and(not self.adminPricing or not require('TSBAstroluxVend/AdminAccess').allowed(self.player))then tab='vehicles'end
   self.equipmentPage=math.max(1,math.min(self.equipmentPage or 1,math.max(1,math.ceil(#self.equipmentRows/8))))
   self.activeTab=tab
   for name,widgets in pairs(self.groups)do for _,w in ipairs(widgets)do w:setVisible(name==tab or (name=='common' and tab~='admin' and tab~='trade' and tab~='zone' and tab~='personal'))end end
@@ -158,6 +173,11 @@ function U.install(Panel,request,send,Client)
   self.scene:setVisible(tab~='admin' and tab~='trade' and tab~='zone' and tab~='personal' and self.preview.enabled and self.preview.loaded==true)
  end
  function Panel:updateZone()
+  self.removalRows=self.adminPricing and self.adminPricing.removalVehicles or {}
+  self.zoneRemoval:clear()
+  for _,row in ipairs(self.removalRows)do self.zoneRemoval:addOption(row.label..(row.blocked and ' [protected]' or ''))end
+  self.zoneRemoveVehicle:setEnable(self.adminPricing~=nil and #self.removalRows>0)
+
   self.zoneView.enable=self.spawnArea~=nil
   self.zoneViewArea=self.spawnArea
   if not self.spawnArea then self.zoneView:setSelected(1,false)end
@@ -178,7 +198,7 @@ function U.install(Panel,request,send,Client)
   local gap=a and a.gap or 0;self.zoneGapSlider:setValues(0,math.max(10,gap),0.1,1,true);self.zoneGapSlider:setCurrentValue(gap,true)
  end
  function Panel:previewZone()
-  if not self.adminPricing or not Access.allowed(self.player)then self.message='Administrator access required.';return end
+  if not self.adminPricing or not require('TSBAstroluxVend/AdminAccess').allowed(self.player)then self.message='Administrator access required.';return end
   local a=self.spawnArea
   if self.adminPricing then
    local f=self.zoneFields
@@ -192,7 +212,7 @@ function U.install(Panel,request,send,Client)
   self.message='Viewing layout only; nothing saved. Vehicles face '..a.heading..'; gap '..tostring(a.gap or 0)..' tiles.'
  end
  function Panel:saveZone()
-  if not self.adminPricing or not Access.allowed(self.player)then self.message='Administrator access required.';return end
+  if not self.adminPricing or not require('TSBAstroluxVend/AdminAccess').allowed(self.player)then self.message='Administrator access required.';return end
   local rows=tonumber(self.zoneRowGap:getText());if not rows or Areas.spacing(rows)==nil then self.message='Enter a non-negative row gap.';return end
   local gap,why=Areas.spacing(tonumber(self.zoneGap:getText()));if not tonumber(self.zoneGap:getText()) or gap==nil then self.message=why or 'Enter car spacing in tiles.';return end
   local f=self.zoneFields
@@ -306,11 +326,9 @@ function U.install(Panel,request,send,Client)
   local allowed=self.adminPricing~=nil and Access.allowed(self.player)
   self.adminButton:setVisible(allowed);self.zoneButton:setVisible(allowed)
   if not allowed and (self.activeTab=='admin'or self.activeTab=='zone')then self:showTab('vehicles')end
-  if not Access.allowed(self.player)then self.adminPricing=nil end
-  local allowed=self.adminPricing~=nil and Access.allowed(self.player)
-  self.adminButton:setVisible(allowed);self.zoneButton:setVisible(allowed)
-  if not allowed and (self.activeTab=='admin'or self.activeTab=='zone')then self:showTab('vehicles')end
+
   ISPanel.prerender(self)
+  self:drawRect(0,0,self.width,self.height,.98,.025,.04,.055)
   if self.brandLogo then
    -- Fit the complete current logo without cropping its MOTORS subline.
    local w=150
@@ -328,16 +346,16 @@ function U.install(Panel,request,send,Client)
    self:drawRect(x,7,3,h,1,0,240/255,248/255)
    self:drawText(label,x+11,9,0.55,0.85,0.95,1,UIFont.Small)
    if icon then self:drawTextureScaledAspect(icon,x+10,28,24,24,1,1,1,1)end
-   local amount=value~=nil and tostring(value) or '?'
+   local amount=type(value)=='number' and tostring(value) or 'Unavailable'
    if amount:match('^%d+$')then amount=amount:reverse():gsub('(%d%d%d)','%1,'):reverse():gsub('^,','')end
-   amount='$'..amount
+   if type(value)=='number' then amount='$'..amount end
    local font=UIFont.Large
    if getTextManager():MeasureStringX(font,amount)>w-(icon and 52 or 22) then font=UIFont.Medium end
    self:drawTextRight(amount,x+w-10,25,0.88,0.98,1,1,font)
   end
-  local balanceX=(self.width-(self.bankAvailable and 472 or 230))/2
+  local balanceX=(self.width-((self.bankAvailable or self.bankUnavailable) and 472 or 230))/2
   balanceCard(balanceX,'CASH',self.balance,self.cashBalanceIcon)
-  if self.bankAvailable then balanceCard(balanceX+242,'BANK',self.bankBalance,self.bankBalanceIcon)end
+  if self.bankAvailable or self.bankUnavailable then balanceCard(balanceX+242,'BANK',self.bankBalance,self.bankBalanceIcon)end
   if self.activeTab=='zone'then
    -- Render without a full-screen UI element: fields and buttons stay interactive.
    local viewed=self.zoneViewArea
@@ -374,15 +392,8 @@ function U.install(Panel,request,send,Client)
    self:drawText(status,500,455,0.8,0.8,0.8,1,UIFont.Small)
    require('TSBAstroluxVend/PaintSwatch').draw(self,self.paintOptions and self.paintOptions[self.paint.selected])
   end
-  -- Zone controls extend to y=578; reserve a separate status area below them.
-  local line,y='',self.activeTab=='zone' and 590 or 565
-  local messageBottom=self.activeTab=='zone' and 640 or 615
-  for word in tostring(self.message or ''):gmatch('%S+')do
-   local nextLine=line=='' and word or line..' '..word
-   if getTextManager():MeasureStringX(UIFont.Small,nextLine)>930 then self:drawText(line,20,y,1,0.9,0.7,1,UIFont.Small);line=word;y=y+16 else line=nextLine end
-   if y>messageBottom then break end
-  end
-  self:drawText(line,20,y,1,0.9,0.7,1,UIFont.Small)
+  local message=tostring(self.message or '')
+  if self.statusPanel.text~=message then self.statusPanel.text=message;self.statusPanel:paginate();self.statusPanel:setYScroll(0)end
   self:drawText('Keep the designated vehicle delivery area clear.',20,675,0.85,0.85,0.7,1,UIFont.Small)
  end
 end

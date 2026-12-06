@@ -25,7 +25,7 @@ function M.open()
  end
  local north=button(12,bottom,col,'North-facing car cubes',function()cube('north')end)
  local west=button(22+col,bottom,col,'West-facing car cubes',function()cube('west')end)
- local marker=button(12,bottom+bh+gap,col,'Mark Tower on My Map',function()local r=selected();if r then panel:removeFromUIManager();require('TSBAstroluxStructure/TowerMapMarker').mark(r)end end)
+ local marker=button(12,bottom+bh+gap,col,'Show Tower on Map',function()local r=selected();if r then panel:removeFromUIManager();require('TSBAstroluxStructure/TowerMapMarker').mark(r)end end)
  local delete=button(22+col,bottom+bh+gap,col,'Delete Selected Tower...',function()local r=selected();if r then client.send('reviewDelete',{id=r.id});panel:removeFromUIManager()end end)
  local restore=button(12,bottom+2*(bh+gap),col,'Restore Rugs, Couches & Remove Old Lamp',function()local r=selected();if r then client.send('restoreDecor',{id=r.id})end end)
  local pave=button(22+col,bottom+2*(bh+gap),col,'Add Matching Dark Tile Surround',function()local r=selected();if r then client.send('concreteSurround',{id=r.id})end end)

@@ -98,16 +98,31 @@ function Client.receive(data)
     panel.confirm:setEnable(data.ok and data.quote~=nil)
     if data.quote then panel.confirm:setTitle('Confirm Purchase â€” $'..data.quote.price)
     else panel.confirm:setTitle('Confirm Purchase') end
+    if data.paymentStatus then
+        panel.balance=data.balance;panel.bankAvailable=data.bankAvailable
+        panel.bankUnavailable=data.bankUnavailable==true;panel.bankBalance=data.bankBalance
+        panel.bankBalances=data.bankBalances or {}
+        local selected=panel.paymentIDs[panel.payment.selected]
+        panel.paymentIDs=data.paymentMethods or {'cash'};panel.payment:clear()
+        local found=false
+        for i,id in ipairs(panel.paymentIDs)do
+            panel.payment:addOption((data.paymentLabels or {})[id] or id)
+            if id==selected then panel.payment.selected=i;found=true end
+        end
+        -- Losing a provider must never silently switch a bank purchase to cash.
+        if selected and selected~='cash' and not found then
+            panel.paymentIDs[#panel.paymentIDs+1]=selected
+            panel.payment:addOption('Selected bank unavailable')
+            panel.payment.selected=#panel.paymentIDs
+            panel.bankBalance=nil;panel.bankUnavailable=true
+            panel.quote=nil;panel.confirm:setEnable(false)
+        elseif selected and selected~='cash' then
+            panel.bankBalance=panel.bankBalances[selected]
+        end
+    end
     if not data.ok then TradeSelection.invalidate(panel);return end
     data.adminPricing=require('TSBAstroluxVend/AdminTabs').apply(panel,data)
-    panel.simple=data.simple;panel.bankAvailable=data.bankAvailable;panel.bankBalance=data.bankBalance;panel.bankBalances=data.bankBalances or {}
-    local selected=panel.paymentIDs[panel.payment.selected]
-    panel.paymentIDs=data.paymentMethods or {'cash'};panel.payment:clear()
-    for i,id in ipairs(panel.paymentIDs)do
-        panel.payment:addOption((data.paymentLabels or {})[id] or (id~='cash' and 'Pay from bank account' or 'Pay with carried cash'))
-        if id==selected then panel.payment.selected=i end
-    end
-    panel.bankBalance=panel.bankBalances[panel.paymentIDs[panel.payment.selected]] or panel.bankBalance
+    panel.simple=data.simple
     if panel.tradePanel then panel.tradePanel:removeFromUIManager();panel.tradePanel=nil end
     TradeSelection.receive(panel,data)
     selectedTerminal=data.terminal
@@ -133,7 +148,7 @@ function Client.receive(data)
 end
 local function open(p,obj,command)
     if panel then panel:close() end
-    panel=Panel:new(30,20,990,755)
+    panel=Panel:new(30,20,990,840)
     panel.player=p;panel.location=argsFor(obj)
     panel:initialise();panel:addToUIManager();panel.moveWithMouse=true
     panel.message='Waiting for the server kiosk catalog...'

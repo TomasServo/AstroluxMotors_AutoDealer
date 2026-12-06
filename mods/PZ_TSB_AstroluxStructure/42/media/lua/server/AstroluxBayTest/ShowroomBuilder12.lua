@@ -1,13 +1,16 @@
-if isClient() then return end
+-- Placement helpers are server-authoritative; do not load them on multiplayer clients.
+if isClient()then return end
 require 'AstroluxBayTest/ShowroomSigns12'
 -- Isolated lab: ground-floor conversion only; no commerce or legacy mod hooks.
 local P=require 'AstroluxBayTest/ShowroomPlan12'
 require 'AstroluxBayTest/ShowroomEntrances12'
 local Flooring=require 'AstroluxBayTest/ShowroomFlooring12'
 local B={}
+local defaultPlacement=false
 
 local tag='TSBAstroluxStructure'
 local function allowed(player)
+    if defaultPlacement and player and not player:isDead() and not isClient()then return true end
     if TSBAstroluxReleasePlacementActor==player and not isClient() and require('TSBAstroluxStructure/ReleaseAccess').allowed(player)then return true end
     return not isClient() and not isServer() and (getDebug() or require('AstroluxBayTest/TestWorld').testMap()) and player and not player:isDead()
         and require('AstroluxBayTest/TestWorld').enabled()
@@ -166,5 +169,19 @@ function B.place(player,x,y,options)
 end
 function B.paste(player,x,y)return B.place(player,x,y,{multiple=true,furnished=true})end
 
+-- Server-internal fixed-site entry points. No network command bypasses admin access.
+local function atDefault(fn)
+    assert(not isClient() and not defaultPlacement,'Default placement already active')
+    defaultPlacement=true
+    local ok,a,b=pcall(fn);defaultPlacement=false
+    if not ok then error(a,0)end
+    return a,b
+end
+function B.previewDefault(player,ignored)
+    return atDefault(function()return B.preview(player,13574,3076,true,nil,ignored)end)
+end
+function B.placeDefault(player,profile)
+    return atDefault(function()return B.place(player,13574,3076,{multiple=true,furnished=true,profile=profile})end)
+end
 return B
 

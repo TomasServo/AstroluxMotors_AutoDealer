@@ -26,15 +26,28 @@ function B.new(db,cash,enabled)
  function self:options(player)
   local result={methods={'cash'},labels={cash='Pay with carried cash'},balances={},errors={}}
   if not enabled()then return result end
+  if Adapters.tsbExpected() and not Adapters.available('tsb')then
+   result.errors[#result.errors+1]='TSB Banking provider unavailable. Refresh after the economy is ready.';result.bankUnavailable=true
+  end
   for _,id in ipairs(Adapters.list())do
    local method='bank:'..id
    local ok,balance=pcall(self.balance,self,player,method)
    if ok then
     result.methods[#result.methods+1]=method;result.labels[method]='Pay from '..Adapters.providers[id].label
     result.balances[method]=balance
-   else result.errors[#result.errors+1]=Adapters.providers[id].label..': '..tostring(balance) end
+   else result.errors[#result.errors+1]=Adapters.providers[id].label..': '..tostring(balance);result.bankUnavailable=true end
   end
   return result
+ end
+ -- Read-only payment handshake, independent of catalog/quote/delivery success.
+ function self:status(player)
+  local options=self:options(player)
+  local cashOK,cashBalance=pcall(self.balance,self,player,'cash')
+  local bankOK=#options.methods>1
+  return {paymentStatus=true,balance=cashOK and cashBalance or nil,
+   bankAvailable=bankOK,bankUnavailable=options.bankUnavailable==true,
+   bankBalance=options.balances[options.methods[2]],bankBalances=options.balances,
+   paymentMethods=options.methods,paymentLabels=options.labels}
  end
  function self:charge(player,amount,receipt,apply,method,beforeDebit)
   method=self:method(method);local actor=tostring(player:getUsername())

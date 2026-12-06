@@ -1,3 +1,6 @@
+package.loaded['TSBAstroluxStructure/PlacementGlass']={clean=function()end}
+package.loaded['TSBAstroluxVend/ParkingLayout']={apply=function()return true end}
+package.loaded['TSBAstroluxVend/ParkingCleanup']={placed=function()end}
 local clock=1000;local admin=true;local floor=true;local prepared=true;local clearOK=true;local buildOK=true
 local cleared=0;local built=0;local replies={};local records={};local journal={}
 function isClient()return false end;function isServer()return true end;function getTimestampMs()return clock end

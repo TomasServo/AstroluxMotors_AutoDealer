@@ -33,6 +33,17 @@ local function offers()
     return catalog
 end
 local function reply(p,data)
+    if payments and p then
+        local ok,status=pcall(payments.status,payments,p)
+        if ok then for key,value in pairs(status)do data[key]=value end
+            -- nil values must clear any older catalog balance too.
+            data.balance=status.balance;data.bankBalance=status.bankBalance
+        else
+            data.paymentStatus=true;data.balance=nil;data.bankBalance=nil
+            data.bankBalances={};data.bankAvailable=false;data.bankUnavailable=true
+            data.paymentMethods={'cash'};data.paymentLabels={cash='Pay with carried cash'}
+        end
+    end
     data.adminAllowed=admin(p)
     if isServer() then sendServerCommand(p,C.channel,'view',data)
     elseif TSBAstroluxVendClient then TSBAstroluxVendClient.receive(data) end
@@ -131,12 +142,13 @@ local function view(p,t,message,quote,args,tradeQuote,tradeSuccess)
             end
         end
     end
+    if pricing then pricing.removalVehicles=require('TSBAstroluxVend/VehicleRemoval').rows(p,t,getCell():getVehicles(),getTimestampMs())end
     local order=db.orders[tostring(p:getUsername())]
     local rules=Prices.view(db.pricing)
     reply(p,{ok=true,message=message or (paymentOptions.errors and #paymentOptions.errors>0 and table.concat(paymentOptions.errors,' | ')) or (not Power.available(t) and Power.message) or 'Select a vehicle and request a price quote.',terminal=t.id,displayNumber=t.displayNumber,spawnArea=t.spawnArea,deliveryBorder=t.deliveryBorder==true,deliveryNumber=t.deliveryNumber~=false,
         offers=list,page=page,pages=pages,total=total,quote=quote,
         order=order and {id=order.id,status=order.status,terminal=order.terminal},simple=true,
-        bankAvailable=bankOK,bankBalance=bankOK and bankBalance or nil,paymentMethods=paymentOptions.methods,paymentLabels=paymentOptions.labels,bankBalances=paymentOptions.balances,
+        bankAvailable=bankOK,bankUnavailable=paymentOptions.bankUnavailable==true,bankBalance=bankOK and bankBalance or nil,paymentMethods=paymentOptions.methods,paymentLabels=paymentOptions.labels,bankBalances=paymentOptions.balances,
         tradeVehicles=trades:list(p,t,tradeRetail),tradeSuccess=tradeSuccess,tradeRules={buybackPercent=rules.buybackPercent,minimumBuybackParts=rules.minimumBuybackParts},tradeInsEnabled=TradeIn.enabled(db),tradeQuote=tradeQuote,balance=payments:balance(p),adminPricing=pricing})
 end
 local function handle(p,command,args)
@@ -175,6 +187,11 @@ local function handle(p,command,args)
     end
     local t,why=terminal(p,args)
     if not t then reply(p,{ok=false,message=why});return end
+    if command=='vehicleRemove'then
+        local message=require('TSBAstroluxVend/VehicleRemoval').remove(db,p,t,args,admin(p),getTimestampMs())
+        service.quotes={};if trades then trades.quotes={}end
+        view(p,t,message,nil,args);return
+    end
     if command=='areaGap'then
         local area=require('TSBAstroluxVend/AreaGap').apply(db,t,args,admin(p))
         service.quotes={};if trades then trades.quotes={}end
@@ -326,9 +343,13 @@ local function handle(p,command,args)
     end
 end
 function S.handle(p,command,args)
+    if command=='open'then print('[Astrolux kiosk] Opening request received; admin='..tostring(admin(p)))end
     local ok,why=pcall(handle,p,command,args)
     if command=='buy' or command=='deliver' then S.refreshKioskLocks() end
-    if not ok and p then reply(p,{ok=false,message=tostring(why)}) end
+    if not ok and p then
+        print('[Astrolux kiosk] '..tostring(command)..' failed: '..tostring(why))
+        reply(p,{ok=false,message=tostring(why)})
+    end
 end
 function S.kioskPending(obj)
     init()
@@ -392,7 +413,6 @@ Events.OnClientCommand.Add(function(module,command,p,args) if module==C.channel 
 function S.deliverQueued()
     -- Immediate purchases only. Never automatically retry an old unpaid order.
 end
-
 local lastDelivery=0
 Events.OnTick.Add(function()
     local now=getTimestampMs();if now-lastDelivery<2000 then return end;lastDelivery=now

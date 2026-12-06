@@ -156,7 +156,7 @@ function M.addActions(index,context,test)
  end)
  for _,entry in ipairs(nearby)do
   local r=entry.record;local id=r.id
-  if r.status=='ready'then context:addOption('Mark Astrolux Tower on My Map ('..r.x..', '..r.y..')',nil,function()require('TSBAstroluxStructure/TowerMapMarker').mark(r)end)end
+  if r.status=='ready'then context:addOption('Show Astrolux Tower on Map ('..r.x..', '..r.y..')',nil,function()require('TSBAstroluxStructure/TowerMapMarker').mark(r)end)end
   local nearest=entry.distance==nearby[1].distance and 'Nearest â€” 'or ''
   context:addOption('Delete Astrolux Tower â€” '..nearest..string.format('%.1f',entry.distance)..' Tiles ('..r.x..', '..r.y..')...',nil,function()M.send('reviewDelete',{id=id})end)
  end
