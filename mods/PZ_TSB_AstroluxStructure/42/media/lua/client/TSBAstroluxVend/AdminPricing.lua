@@ -255,7 +255,7 @@ function A:submit(action,demandClass)
 end
 function A:prerender()
  if self.page=='sounds'and require('TSBAstroluxStructure/ReleaseSites').near(self.player)then
-  local now=getTimestampMs();if not self.releaseRefresh or now-self.releaseRefresh>1000 then self.releaseRefresh=now;self:refreshShowroomSettings()end
+  local now=getTimestampMs();if not self.releaseRefresh or now-self.releaseRefresh>1000 then self.releaseRefresh=now;self:refreshShowroomSettings();self:refreshDisplayLocks()end
  end
  ISPanel.prerender(self)
  if self.page=='orders' or self.page=='partRoles'then return end

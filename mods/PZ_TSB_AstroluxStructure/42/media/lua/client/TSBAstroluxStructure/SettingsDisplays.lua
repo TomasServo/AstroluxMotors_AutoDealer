@@ -1,4 +1,4 @@
--- Local debug-showroom controls; do not advertise multiplayer enforcement.
+-- Release settings use the existing administrator-checked server command.
 local M={}
 local R=require 'TSBAstroluxStructure/Records'
 function M.objects(player)
@@ -15,6 +15,12 @@ function M.objects(player)
  return out
 end
 function M.status(player)
+ local released=require('TSBAstroluxStructure/ReleaseSites').near(player)
+ if released then
+  local r,why=require('TSBAstroluxStructure/ShowroomSettings').record(player)
+  if not r then return false,why,false end
+  return r.displayOutfitsLocked==true,r.displayOutfitsLocked==true and 'Display outfits locked.' or 'Display outfits unlocked.',true
+ end
  local objects,reason=M.objects(player);if not objects then return false,reason,false end
  local L=require 'TSBAstroluxStructure/MannequinLock';local count=0
  for _,o in ipairs(objects)do if L.locked(o)then count=count+1 end end
@@ -22,6 +28,14 @@ function M.status(player)
  return count==#objects,tostring(count)..' of '..tostring(#objects)..' display outfits locked.',true
 end
 function M.set(player,value)
+ local released=require('TSBAstroluxStructure/ReleaseSites').near(player)
+ if released then
+  local r,why=require('TSBAstroluxStructure/ShowroomSettings').record(player)
+  if not r then return false,why end
+  if type(value)~='boolean'then return false,'Choose an on/off value.'end
+  require('TSBAstroluxStructure/ReleaseClient').send('setting',{id=r.id,setting='displayLocks',enabled=value})
+  return true
+ end
  local objects,reason=M.objects(player);if not objects then return false,reason end
  local L=require 'TSBAstroluxStructure/MannequinLock'
  for _,o in ipairs(objects)do o:getModData()[L.key]=value==true or nil;o:transmitModData()end
