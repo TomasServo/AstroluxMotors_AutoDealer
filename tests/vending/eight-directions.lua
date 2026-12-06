@@ -24,6 +24,7 @@ ISPanel={derive=function()return {}end};Events={OnKeyPressed={Add=function()end}
 function getPlayerScreenLeft()return 0 end;function getPlayerScreenTop()return 0 end
 function isoToScreenX(_,x)return x end;function isoToScreenY(_,x,y)return y end
 function getTexture()return {}end
+package.loaded['TSBAstroluxVend/AdminAccess']=dofile(base..'shared/TSBAstroluxVend/AdminAccess.lua')
 local Cursor=dofile(base..'client/TSBAstroluxVend/AreaCursor.lua')
 for _,d in ipairs(A.directions)do
  local drawn

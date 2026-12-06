@@ -38,14 +38,16 @@ function M.publish(r)
  for z=0,4 do for dx=0,12 do for dy=0,12 do
   local sq=getCell():getGridSquare(r.x+dx,r.y+dy,z)
   if sq then
-   local objects=sq:getObjects();local list={}
-   for i=0,objects:size()-1 do list[#list+1]=objects:get(i)end
+   local objects=sq:getObjects();local list={};local offsets={}
+   for i=0,objects:size()-1 do local o=objects:get(i);list[#list+1]=o;offsets[o]=o:getRenderYOffset()end
    for _,o in ipairs(list)do
     local md=o:getModData();local furnishing=md.movableData and md.movableData.TSBAstroluxFurnishingV1
     if furnishing and furnishing.tower==r.id then
      -- Preserve native depth order, including rugs and tabletop objects.
      local index=o:getObjectIndex()
-     sq:transmitRemoveItemFromSquare(o,false);sq:AddSpecialObject(o,index);o:transmitCompleteItemToClients()
+     sq:transmitRemoveItemFromSquare(o,false);sq:AddSpecialObject(o,index)
+     for obj,offset in pairs(offsets)do obj:setRenderYOffset(offset)end
+     o:transmitCompleteItemToClients()
     end
    end
   end

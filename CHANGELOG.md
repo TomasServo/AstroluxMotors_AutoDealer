@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0 - 2026-12-02
+
+- Preserve public 0.9 tile IDs and offer a separate TSB integration package.
+- Fix Kahlua table checks and refresh changed showroom glass.
+- Revoke admin tabs and delivery-area controls when privileges are lost.
+- Group tower controls under TSB Admin and retry initial catalog reads.
+- Keep ceiling-controller ownership in AutoVendor alone.
+- All 31 Lua regression suites pass; multiplayer remains experimental.
+
+
 ## 0.9 Beta - 2026-10-30
 
 Final corrections:

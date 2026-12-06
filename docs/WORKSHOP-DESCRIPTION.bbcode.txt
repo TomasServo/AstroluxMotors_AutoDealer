@@ -1,8 +1,10 @@
-[h1]ASTROLUX MOTORS | Auto Dealer — 0.9 Beta[/h1]
+[h1]ASTROLUX MOTORS | Auto Dealer — 1.0[/h1]
 [b]Your keys to freedom.[/b]
 
-[b]0.9 Beta — Single-player and multiplayer testers wanted![/b]
-[i]Multiplayer is experimental. Use a fresh test world or dedicated test server.[/i]
+[b]1.0 — Native compatibility and administrator controls update[/b]
+[i]Multiplayer remains experimental. Back up existing saves before updating.[/i]
+
+[b]TSB integration notice:[/b] This Workshop package retains public 0.9 tile IDs. Servers already using the remapped TSB integration build must continue using that separate archive; do not replace it with this Workshop package. Current TSB_Environment tile registrations conflict with this public package.
 
 Welcome to [b]Astrolux Motors[/b]—where the road to survival begins.
 
@@ -77,7 +79,7 @@ Single-player owners can place a furnished tower. In multiplayer, tower placemen
 The optional single-player demo includes the approved showroom on an 80×80 lot, two configured delivery areas and $25,000 starter cash once per character. Follow the Challenges instructions below. The preserved save is also available as an optional download.
 
 [b]Native furniture visibility[/b]
-Couches and tables may become translucent when they obscure the player. This is normal Project Zomboid visibility behavior and is retained in 0.9 beta.
+Couches and tables may become translucent when they obscure the player. This is normal Project Zomboid visibility behavior and is retained in 1.0.
 
 [b]For players[/b]
 [list]
@@ -102,13 +104,13 @@ Astrolux uses supported vehicle definitions from the active game world. Owners c
 [/list]
 
 [h2]DEVELOPMENT STATUS & REQUIREMENTS[/h2]
-[b]0.9 Beta | Project Zomboid Build 42[/b]
+[b]1.0 | Project Zomboid Build 42[/b]
 
 [b]Checked with PZ Mod Checker. Developed with AI assistance.[/b]
 
 AI tools assist with development, troubleshooting and documentation. Development also includes automated regression checks and hands-on in-game testing.
 
-Recorded single-player testing includes showroom and door interaction, vehicle purchase/delivery, and a supported equipped-vehicle trade-in with the expected payout, vehicle removal and duplicate-payout prevention. Current kiosk artwork uses the Astrolux sign’s original lettering, with a gunmetal cabinet and a black power-off screen.
+Historical 0.9 single-player testing includes showroom and door interaction, vehicle purchase/delivery, and a supported equipped-vehicle trade-in with the expected payout, vehicle removal and duplicate-payout prevention. Current kiosk artwork uses the Astrolux sign’s original lettering, with a gunmetal cabinet and a black power-off screen.
 
 PZ Mod Checker checks and automated tests are part of the review process; they do not certify the mod or establish compatibility with every game build, vehicle pack or server. Targeted multiplayer tests passed for placement/deletion, complete furnishings, mannequin locks, power persistence and ordinary-player menu permissions. Broader multiplayer commerce, vehicle compatibility and damaged-accessory cases still need verification.
 
@@ -137,7 +139,7 @@ In the configured delivery area, facing the selected direction. Keep the area cl
 A public setup candidate is prepared, but its live acceptance is pending. Confirm that your test package includes it and follow its matching setup guide. The candidate supports one active showroom per world; placement checks for a clear site and requires confirmation.
 
 [b]Is multiplayer verified?[/b]
-Multiplayer is experimental in 0.9 Beta. Multiplayer testers are welcome; please use a dedicated test server rather than an established world.
+Multiplayer is experimental in 1.0. Multiplayer testers are welcome; please use a dedicated test server rather than an established world.
 
 [h2]BUG REPORTS & FEEDBACK[/h2]
 [b]Single-player and multiplayer mod testers wanted![/b]
@@ -162,7 +164,7 @@ When reporting a problem, please include:
 For a purchase problem, include whether cash was deducted, whether a vehicle appeared and whether you received its key. Remove private information from logs before sharing them.
 
 [h2]ASTROLUX MOTORS AUTO DEALER - SINGLE-PLAYER CHALLENGE[/h2]
-Explore the furnished Astrolux showroom on its 80 x 80 demonstration lot. Start a new Challenge or import the current bundled saved world.
+Explore the furnished Astrolux showroom on its 80 x 80 demonstration lot. Start a new Challenge or import the historical 0.9 bundled saved world.
 
 [b]Automatic Challenge[/b]
 [list]
@@ -176,7 +178,7 @@ Reloading preserves your world and does not create a duplicate showroom.
 
 [b]Optional bundled saved world[/b]
 [url=https://github.com/TomasServo/AstroluxMotors_AutoDealer/raw/refs/tags/v0.9-beta/bundled-saves/Astrolux%20Motors%20Auto%20Dealer.zip]Download Astrolux Motors Auto Dealer.zip[/url]
-Use [b]Astrolux Motors Auto Dealer.zip[/b] from this release's bundled-saves directory. This is the current working world tested with the accompanying mods, rather than the older frozen prototype. Both matching mods are required; the save ZIP alone does not install them.
+Use [b]Astrolux Motors Auto Dealer.zip[/b] from this release's bundled-saves directory. This is the historical 0.9 tested world; native demo acceptance has not been repeated for 1.0. Both matching mods are required; the save ZIP alone does not install them.
 
 Exit the game, extract the save ZIP to a temporary folder, and copy its Saves directory into your game profile. The final folder structure must be:
 [code]Saves/Astrolux Motors Auto Dealer/Astrolux Motors Auto Dealer/<save files>[/code]
@@ -202,7 +204,7 @@ Astrolux Motors is a community-created mod for Project Zomboid. It is not affili
 
 Astrolux Motors is a fictional in-game dealership created for entertainment. It is not affiliated with, endorsed by or sponsored by any real-world automotive manufacturer, vehicle retailer or dealership. Real-world names or marks appearing in separately installed vehicle mods remain the property of their respective owners.
 
-This is the 0.9 Beta testing release. Multiplayer is experimental. Features and configuration may change, and compatibility with every game update, vehicle mod, multiplayer setup or third-party integration is not guaranteed. Back up your saves and test in a disposable world before using the mod in an established save.
+This is the 1.0 testing release. Multiplayer is experimental. Features and configuration may change, and compatibility with every game update, vehicle mod, multiplayer setup or third-party integration is not guaranteed. Back up your saves and test in a disposable world before using the mod in an established save.
 
 Vehicles shown in screenshots or videos may come from separately installed mods. Those vehicle packs are not included with Astrolux Motors and remain subject to their creators' requirements and permissions.
 

@@ -2,9 +2,11 @@ require 'ISUI/ISPanel'
 require 'ISUI/ISButton'
 require 'ISUI/ISModalRichText'
 local A=require 'TSBAstroluxVend/SpawnAreas'
+local Access=require 'TSBAstroluxVend/AdminAccess'
 local Cursor=ISPanel:derive('TSBAstroluxSpawnAreaCursor')
 local active
 function Cursor:start(character,heading,complete,options)
+    if not Access.allowed(character)then return nil end
     if active then active:cancel() end
     local index=character:getPlayerNum()
     local o=ISPanel:new(getPlayerScreenLeft(index),getPlayerScreenTop(index),getPlayerScreenWidth(index),getPlayerScreenHeight(index))
@@ -21,6 +23,7 @@ end
 -- Read-only viewer: reuse the native area highlight used by selection.
 function Cursor:showZone(character,area,script,complete)
     local o=self:start(character,area.heading,nil,{gap=area.gap,rowGap=area.rowGap,script=script})
+    if not o then return nil end
     o:review(area,complete)
     return o
 end
@@ -28,6 +31,7 @@ function Cursor:point()
     return math.floor(screenToIsoX(self.player,getMouseX(),getMouseY(),0)),math.floor(screenToIsoY(self.player,getMouseX(),getMouseY(),0))
 end
 function Cursor:onMouseDown()
+    if not Access.allowed(self.character)then self:cancel();return true end
     if self.closed or self.pendingReview then return true end
     if self.viewArea then return true end
     local x,y=self:point();local a=self.editArea
@@ -44,6 +48,7 @@ function Cursor:onMouseDown()
     self.ax,self.ay=x,y;self:setCapture(true);return true
 end
 function Cursor:onMouseUp()
+    if not Access.allowed(self.character)then self:cancel();return true end
     if self.closed or self.pendingReview then return true end
     if self.viewArea then return true end
     if not self.ax then return true end
@@ -92,6 +97,7 @@ function Cursor:review(area,complete)
  if complete then self.pendingReview={area=area,complete=complete} end
 end
 function Cursor:update()
+ if not Access.allowed(self.character)then self:cancel();return end
  local pending=self.pendingReview
  if not pending or self.closed then return end
  local area,complete=pending.area,pending.complete
@@ -100,7 +106,7 @@ function Cursor:update()
   ' <LINE> Vehicles face '..area.heading..'; minimum gap '..tostring(area.gap or 0)..' tiles; between rows '..tostring(area.rowGap or area.gap or 0)..' tiles.'
  local submitted=false
  local modal=ISModalRichText:new(100,100,620,220,text,true,nil,function(_,button)
-  if button.internal=='YES' and not submitted then
+  if button.internal=='YES' and not submitted and Access.allowed(self.character)then
    submitted=true;self:finishSelection();complete(area.x1,area.y1,area.x2,area.y2)
   else self:finishSelection() end
  end,self.player)
@@ -154,6 +160,7 @@ function Cursor.drawEmbedded(panel,area,script)
 end
 
 function Cursor:prerender()
+    if not Access.allowed(self.character)then return end
     if self.viewArea then
         local a=self.viewArea
         addAreaHighlightForPlayer(self.player,a.x1,a.y1,a.x2+1,a.y2+1,0,0.1,0.9,0.8,0.5)

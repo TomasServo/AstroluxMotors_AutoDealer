@@ -598,6 +598,8 @@ M.choices[11]['blends_street_01_98']=M.choices[11]['blends_street_01_98'] or 'TS
 M.choices[11]['blends_street_01_99']=M.choices[11]['blends_street_01_99'] or 'TSBAstroluxStreetBlendFloor_251'
 function M.target(x,y,original)
  local c=M.cells[x..':'..y];if not c then return nil,'Outside showroom bounds' end
+ -- Matching dark surround needs no mixed-material diagonal sprite.
+ if original==M.dark and(c.kind=='outside'or c.needsRoad)then return M.dark end
  if c.kind=='outside' then return original,'No original ground recorded' end
  if c.kind=='white' then return M.white end
  if c.kind=='dark' then return M.dark end
