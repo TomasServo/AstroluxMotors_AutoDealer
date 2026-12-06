@@ -2,6 +2,10 @@
 if isClient()then return end
 local Records=require 'TSBAstroluxStructure/Records'
 local M={x=13574,y=3076,key='TSBAstroluxDefaultPlacement.v1'}
+local function enabled()
+ local options=SandboxVars and SandboxVars.TSBAstroluxStructure
+ return not options or options.AutoPlaceLouisville~=false
+end
 local function state()return ModData.getOrCreate(M.key)end
 local function existing()
  for _,r in ipairs(Records.all())do if r.x==M.x and r.y==M.y then return r end end
@@ -13,6 +17,7 @@ function M.initialize()
  if not db.status then db.status='pending'end
 end
 function M.attempt(player)
+ if not enabled()then return false end
  local db=state()
  if db.status~='pending'then return false end
  local r=existing();if r then db.status=r.status=='ready'and'complete'or'hold';db.record=r.id;return false end
@@ -72,6 +77,7 @@ function M.attempt(player)
 end
 local ticks=0
 function M.tick()
+ if not enabled()then return false end
  ticks=ticks+1;if ticks%60~=0 or state().status~='pending'then return end
  local players=isServer()and getOnlinePlayers()or nil
  if players then for i=0,players:size()-1 do if M.attempt(players:get(i))then return end end

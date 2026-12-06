@@ -1,0 +1,6 @@
+VERSION = 1,
+
+option TSBAstroluxStructure.AutoPlaceLouisville
+{
+ type = boolean, default = true, page = TSBAstroluxStructure, translation = TSBAstroluxStructure_AutoPlaceLouisville,
+}
