@@ -1,0 +1,176 @@
+{
+  "PZ_TSB_AstroluxStructure/mod.info": {
+    "sha256": "1e63fca6cbd77b627af1668109599c6a51c7579d995322d495261a60f7c1ad5b",
+    "gitBlob": "bfdcfe87a4a2abedd552b2f6c8e7ca47ca8b099d",
+    "lfBlob": "d45f2d4ea519bf662684568dcec0609ccaae7a93",
+    "size": 1279
+  },
+  "PZ_TSB_AstroluxStructure/42/mod.info": {
+    "sha256": "e58cd3a807e15379d951243f45507eba9ce759610205b45abadda6efef49a4f5",
+    "gitBlob": "3f4c66a421d88a7cdcb1284ce7705bdc73082bce",
+    "lfBlob": "d0b9b8588c0819e60f2fd2b92045bd5d0a46c9ee",
+    "size": 1594
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/AstroluxBayTest/RoofCap.lua": {
+    "sha256": "639f9dee4a6f06f6e195af481324feeb13373ead4a5a75ca2662545d7b636cce",
+    "gitBlob": "0a3e5b923e463f514d18e23f21550d176aaa1351",
+    "lfBlob": "d503337a237224ed6909a91230aeb2558d0cef2a",
+    "size": 1607
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/AstroluxBayTest/ShowroomGlassVisibility.lua": {
+    "sha256": "5aa8ddce113b84012f5d87ccf4b31970ab1723489f9c205f90c02a4b4707f8b1",
+    "gitBlob": "741c658b6a17ed23332257872f83fde35c16cb0e",
+    "lfBlob": "741c658b6a17ed23332257872f83fde35c16cb0e",
+    "size": 2022
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/AstroluxDiagonalLab/ShowroomPreview.lua": {
+    "sha256": "6a2b49e68987a214bab8a4ff2ccf57c8d1f3796a76571faa5763857cc1cbbf8d",
+    "gitBlob": "ffb82e3ec4e5cd4d275124c6398c10a4d4e23a02",
+    "lfBlob": "dc61813fe455be7b3010aa8cda9f8625e54d22b0",
+    "size": 7841
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/MannequinCursor.lua": {
+    "sha256": "cee43ab57a788f8341abdbbbc40e460d36cb1055cb17873a8895dd4f868b4a61",
+    "gitBlob": "a016172edd78710a31c82d8b4a13ce8fbfdd262c",
+    "lfBlob": "eb94c4690020195a233fc32ca7d684f61d8abce7",
+    "size": 4862
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/MannequinLock.lua": {
+    "sha256": "2419f35a125efd12cbaea321d7885041f0ad01b293380fa8bded4e7553c29140",
+    "gitBlob": "fb5727edc810974516f3e816c0354055fc5887e2",
+    "lfBlob": "8080abf4b4784e72e736a4d1e87fc8e4b8c1fc3d",
+    "size": 3410
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxStructure/TestLotVisibility.lua": {
+    "sha256": "939fac0d5bb586c9e66f7f0ea1515e21f21560ab0cbedbeb79de3fdd57dddc20",
+    "gitBlob": "48868152c75894c854638d984863f36a10eb51a0",
+    "lfBlob": "48868152c75894c854638d984863f36a10eb51a0",
+    "size": 1134
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxVend/AdminPricing.lua": {
+    "sha256": "cb2ae6bc947ba495ff6c308ffa2b58a67625fb0a97b9821f895bf451a541e922",
+    "gitBlob": "bfaa4a47d4087bc86e9dbdcac36f6ab2e491f404",
+    "lfBlob": "dbab7b5e225dd5c16cae22da83ecaf8bc554fbd7",
+    "size": 26945
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxVend/KioskAppearance.lua": {
+    "sha256": "f2ba4a17e1c9bbcf56a20d7ec5581096acd6df98aac149e2daf3ed8318eb383f",
+    "gitBlob": "44dfff4a982db21afea4ef4f6ba420d0152a575d",
+    "lfBlob": "44dfff4a982db21afea4ef4f6ba420d0152a575d",
+    "size": 2066
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxVend/KioskEmission.lua": {
+    "sha256": "c950cbff71a8a03ee2738f9216b479ac85fb1f52f12eb47eb82144f77ddbae15",
+    "gitBlob": "bc87fb06ba7284e00aa9142049e53ddb1a2011de",
+    "lfBlob": "716d7219216c35de92accef3c7d9a69c6d7f3b3e",
+    "size": 1743
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxVend/PersonalAudioPanel.lua": {
+    "sha256": "8e5d165f30a9a98f4e1073b7cb872f1caa5b4aec2b204fe942179b774704a0ad",
+    "gitBlob": "fe33b0d9644c57d219e59db022203bcb4bd7f041",
+    "lfBlob": "af406da0446d75e34633b3c6d3e9793f23b5c34a",
+    "size": 3858
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxVend/TabsUI.lua": {
+    "sha256": "9ccc45354f6348b578891c7bb901284aa01767a90920d73e7ac13a325ae38120",
+    "gitBlob": "a1509d47c1713bc274c29dbf0ff047772a3a28f1",
+    "lfBlob": "5ea617c4aa47964eee63bbbbeddb9aac8a53def0",
+    "size": 28174
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxVend/TextureDetail.lua": {
+    "sha256": "dc08db44af6868dd3f86aeeb235dfc32fd0dbff2ebb72a8447153a7f444487af",
+    "gitBlob": "989d32445309e541f7409037d834edc756587367",
+    "lfBlob": "989d32445309e541f7409037d834edc756587367",
+    "size": 681
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/client/TSBAstroluxVend/ZoneNumbers.lua": {
+    "sha256": "789819d31fe231d727afd4bd95938374ae638df78155050bbd36862f248ebef3",
+    "gitBlob": "30d50b7e4b1f88fc2104c60a5eb5372d2cde3f90",
+    "lfBlob": "866394b41aeab1f9b8cda85f36e8ad651d43154b",
+    "size": 3749
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/AstroluxBayTest/FurnitureSolid.lua": {
+    "sha256": "b8628f90d0ba3f57207f0c7ff227dae32cf8638c81bed663ee533f1e254d1c19",
+    "gitBlob": "eb97cf176dee7f2797205fdc06a4e7b2df4ec873",
+    "lfBlob": "6fd2932ffac54d5b65b1b2fd0ccc6fcaa3d8e6df",
+    "size": 5706
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/AstroluxBayTest/PerformanceSite.lua": {
+    "sha256": "1a33c4ed1a5f2ba581bac393899d66eef9472839974e20715a757a736294ebd2",
+    "gitBlob": "fbaa791619ccb57d55adac35619d6c557048e907",
+    "lfBlob": "dc920b26c07ee4065d44eb5554f38d4873595cf1",
+    "size": 2776
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/AstroluxBayTest/ShowroomBuilder12.lua": {
+    "sha256": "74d24b991420b7fe455b295a7d5fcc78e4acaf392ba42cb8b2e7d69b46adc367",
+    "gitBlob": "b185852cc0df79fbb3c2d574606e32dddc326827",
+    "lfBlob": "b3f43462e671bb482621f14c5bfff3fd338f0755",
+    "size": 9418
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/AstroluxBayTest/ShowroomFurnishings12.lua": {
+    "sha256": "36f6846a109681c5409d8503967d637827d96c44816794b2c8f7c119306ba506",
+    "gitBlob": "a34b6f22ae5a95233b81ec2965a15c17b8934378",
+    "lfBlob": "e0b31a751aba114492ef248384680cbbd4f26f2c",
+    "size": 6456
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/AstroluxBayTest/ShowroomSigns12.lua": {
+    "sha256": "6d82d2ca4d06cf9bf273b7d07f7c535e19b4776ff1c0874429334354b7454489",
+    "gitBlob": "613a1fcd95b700899f3dcd0b8f65be7562a8cc51",
+    "lfBlob": "583bef598886e60baa08de05362772ec450d25a0",
+    "size": 412
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/AstroluxBayTest/SiteClearance.lua": {
+    "sha256": "35c964ae25b484afbcbb9e776e63ae6164fef5d4eabf0ced26401f54ab8d14d3",
+    "gitBlob": "1fb60ee31871807593ccd30f9a384c24c1aa16ae",
+    "lfBlob": "3731d4d364183ac3225c885c4b1bdb9707d1a5e7",
+    "size": 7883
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxStructure/ReleaseAssembly.lua": {
+    "sha256": "601f6c7c59cfeec5797846a51c2e1aaca2ae482ed46edba305afffbee32f4932",
+    "gitBlob": "49a5421c378b190402d556bf8f758779af70e42b",
+    "lfBlob": "d59698ddb6efca7b130da3eb723bbbf17d9a2703",
+    "size": 2311
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxStructure/ReleaseFurniture.lua": {
+    "sha256": "6f04fac574ed263e26b160a7a948e2ce541a580eb021e7e89c59dc041a5e93dd",
+    "gitBlob": "afe077a74cf90188c49b34a6dcad884b01224139",
+    "lfBlob": "6325e7c81582567e45e5e4ec88119c3689274beb",
+    "size": 6441
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxStructure/ReleaseRugOrder.lua": {
+    "sha256": "4f4734c4179a9d6beeeddceec35483dedf35e3c08d774791e699e9531adc229f",
+    "gitBlob": "c241ae5045b5154df735dfebeae9338826f40a23",
+    "lfBlob": "c241ae5045b5154df735dfebeae9338826f40a23",
+    "size": 1406
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxVend/Power.lua": {
+    "sha256": "6f32e7e0a493ac98fb8625002c4b7768d30b9e62573239a6029d482f4078c17f",
+    "gitBlob": "3a16c83e3db301a43cd554456f143ae30170b612",
+    "lfBlob": "3828a582f3675934cdb42d265534b7a52c9fdf54",
+    "size": 604
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxVend/Server.lua": {
+    "sha256": "783958bae373c2b3582cb59cf47f3da95189b1c6c43577f127009fbc5b3b0ade",
+    "gitBlob": "76f307c78fa00b47090444b86365fc87955539e6",
+    "lfBlob": "8c30ed71f03ce61fde11526f5b46775e2b9c2b35",
+    "size": 26572
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/server/TSBAstroluxVend/VehicleSpawn.lua": {
+    "sha256": "0d7ff87d25153829b3d4a882dc4fcaede4d2f49d886a9517b366e7fa04fdfd7a",
+    "gitBlob": "ecc9db7a96c77e6252e08314ee1460718e1f9d37",
+    "lfBlob": "0896b135abd15c804db01e1364cb74933af914de",
+    "size": 8028
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/shared/TSBAstroluxStructure/Electricity.lua": {
+    "sha256": "2fddb5f989e121099c86879ca17e5f7747245eb926732ffb435ee0d9165bc80f",
+    "gitBlob": "a4dd3559d0ea39a509bc545429eb5f23cc4e7c14",
+    "lfBlob": "16cd0f1e7dd0353d09f1ca0ca377185526576ecc",
+    "size": 1543
+  },
+  "PZ_TSB_AstroluxStructure/42/media/lua/shared/TSBAstroluxVend/Domain.lua": {
+    "sha256": "0ec7395a62449bf734bac5c569a3c2515cd6c375c8d5f04b88a5be5aa9eb87fe",
+    "gitBlob": "c79139dc074a3c5fc2fe7a78a710f9bad583e4a1",
+    "lfBlob": "c79139dc074a3c5fc2fe7a78a710f9bad583e4a1",
+    "size": 5914
+  }
+}

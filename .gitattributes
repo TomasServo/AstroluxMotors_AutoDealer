@@ -1,3 +1,5 @@
 # Preserve tested runtime bytes and checksum parity.
 /mods/** -text
 /bundled-saves/*.zip -text
+
+history/retired-dev-20261205/files/** -text
