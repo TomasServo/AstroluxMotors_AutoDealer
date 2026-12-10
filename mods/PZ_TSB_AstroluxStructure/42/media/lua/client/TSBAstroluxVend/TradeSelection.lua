@@ -1,3 +1,4 @@
+local UIFont=require 'TSBAstroluxVend/MenuFonts'
 require 'ISUI/ISScrollingListBox'
 require 'ISUI/ISTickBox'
 local U={}
@@ -23,9 +24,9 @@ function U.create(p,widget,button,request)
  p.tradeVehicleList=widget('trade',ISScrollingListBox:new(20,195,440,300));p.tradeVehicleList.itemheight=42;p.tradeVehicleList.selected=0
  p.tradeVehicleList.doDrawItem=function(list,y,item)
   local row=item.item;local chosen=p.tradeSelected[row.id];local c=row.eligible and 1 or 0.55
-  list:drawText((chosen and '[x] ' or '[ ] ')..row.label..' [#'..row.id..']',8,y+3,c,c,c,1,UIFont.Small)
+  list:drawText(UIFont.fit((chosen and '[x] ' or '[ ] ')..row.label..' [#'..row.id..']',410),8,y+3,c,c,c,1,UIFont.Small)
   local info=row.eligible and ('$'..row.amount..' | '..row.script..' | '..row.x..', '..row.y)or row.reason
-  list:drawText(tostring(info):sub(1,76),8,y+21,c,c,c,1,UIFont.Small)
+  list:drawText(UIFont.fit(info,410),8,y+21,c,c,c,1,UIFont.Small)
   return y+42
  end
  p.tradeVehicleList.onMouseDown=function(list,x,y)
@@ -40,10 +41,10 @@ function U.create(p,widget,button,request)
  p.tradeAccept=button('trade',340,510,300,'Accept Selected Trade-Ins',function(panel)
   request(panel,'tradeAccept');U.invalidate(panel)
  end)
- -- Green confirms the quoted trade; native setEnable keeps disabled styling.
- p.tradeAccept:setBackgroundRGBA(0.08,0.38,0.12,1)
- p.tradeAccept:setBackgroundColorMouseOverRGBA(0.12,0.52,0.18,1)
- p.tradeAccept:setBorderRGBA(0.25,0.75,0.32,1)
+ -- Green confirms the quoted trade; native setEnable keeps disabled styling.
+ p.tradeAccept:setBackgroundRGBA(0.08,0.38,0.12,1)
+ p.tradeAccept:setBackgroundColorMouseOverRGBA(0.12,0.52,0.18,1)
+ p.tradeAccept:setBorderRGBA(0.25,0.75,0.32,1)
  p.tradeDecline=button('trade',660,510,300,'Clear Selection / Keep Cars',function(panel)
   request(panel,'tradeDecline');U.clear(panel)
  end)
@@ -71,7 +72,7 @@ function U.render(p)
  local rules=p.tradeRules or {};local q=p.tradeQuote
  p:drawText(p.tradeEnabled and 'Choose vehicles in this kiosk delivery zone.' or 'Buybacks are disabled by the administrator.',20,110,1,1,1,1,UIFont.Small)
  local total=0;for _,row in ipairs(p.tradeCandidates or {})do if p.tradeSelected[row.id]then total=total+(row.amount or 0)end end
- p:drawText(q and ('Appraised '..#q.vehicles..' vehicles | Total: $'..q.amount..' | Expires in 60 seconds')or ('Selected: '..#U.ids(p)..' | Estimated total: $'..total),500,140,1,0.9,0.7,1,UIFont.Small)
+ p:drawText(UIFont.fit(q and ('Appraised '..#q.vehicles..' vehicles | Total: $'..q.amount..' | Expires in 60 seconds')or ('Selected: '..#U.ids(p)..' | Estimated total: $'..total),450),500,140,1,0.9,0.7,1,UIFont.Small)
  p:drawText('Select Vehicles (None Selected by Default)',20,175,1,1,1,1,UIFont.Small)
  p:drawText('Itemized Appraisal by Vehicle and Part',500,175,1,1,1,1,UIFont.Small)
  p:drawText('Base '..tostring(rules.buybackPercent or 50)..'% | Minimum parts '..tostring(rules.minimumBuybackParts or 75)..'% | Empty cars, engine off, everyone out.',20,545,0.85,0.85,0.85,1,UIFont.Small)

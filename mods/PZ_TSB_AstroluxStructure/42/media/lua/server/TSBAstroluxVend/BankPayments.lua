@@ -21,10 +21,10 @@ function B.new(db,cash,enabled)
  function self:balance(player,method)
   method=self:method(method)
   if method=='cash'then return cash:balance(player)end
-  return Amount.check(Adapters.get(providerID(method)).balance(tostring(player:getUsername())),0)
+  return Amount.check(Adapters.get(providerID(method)).balance(tostring(player:getUsername()),player),0)
  end
  function self:options(player)
-  local result={methods={'cash'},labels={cash='Pay with carried cash'},balances={}}
+  local result={methods={'cash'},labels={cash='Pay with carried cash'},balances={},errors={}}
   if not enabled()then return result end
   for _,id in ipairs(Adapters.list())do
    local method='bank:'..id
@@ -32,7 +32,7 @@ function B.new(db,cash,enabled)
    if ok then
     result.methods[#result.methods+1]=method;result.labels[method]='Pay from '..Adapters.providers[id].label
     result.balances[method]=balance
-   end
+   else result.errors[#result.errors+1]=Adapters.providers[id].label..': '..tostring(balance) end
   end
   return result
  end

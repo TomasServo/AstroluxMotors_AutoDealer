@@ -1,3 +1,4 @@
+local UIFont=require 'TSBAstroluxVend/MenuFonts'
 require 'ISUI/ISPanel'
 require 'ISUI/ISButton'
 require 'ISUI/ISTextEntryBox'
@@ -10,6 +11,7 @@ local Groups=require 'TSBAstroluxVend/AdminVehicleGroups'
 local PreviewAudio=require 'TSBAstroluxVend/AudioPreview'
 local AudioAutosave=require 'TSBAstroluxVend/AudioAutosave'
 local A=ISPanel:derive('AstroluxPriceAdmin')
+UIFont.bind(A)
 function A:addControl(page,w)
  w:initialise();self:addChild(w);self.groups[page][#self.groups[page]+1]=w;return w
 end
@@ -61,14 +63,14 @@ function A:showPage(page)
 end
 function A:createChildren()
  ISPanel.createChildren(self);self.groups={prices={},vehiclePrices={},equipment={},buybacks={},sounds={},colorPrices={}};self.fields={}
- local function button(page,x,y,w,label,fn)return self:addControl(page,ISButton:new(x,y,w,28,label,self,fn))end
+ local function button(page,x,y,w,label,fn)return self:addControl(page,UIFont.button(x,y,w,28,label,self,fn))end
  local function field(page,x,y,text)return self:addControl(page,ISTextEntryBox:new(tostring(text),x,y,160,26))end
  local function tick(page,x,y,name,label,fn)local t=self:addControl(page,ISTickBox:new(x,y,400,28,name,self,fn));t:addOption(label);return t end
- local prices=ISButton:new(10,5,180,28,'Prices & Catalog',self,function(s)s:showPage('prices')end);prices:initialise();self:addChild(prices)
- local equipment=ISButton:new(200,5,220,28,'Accessory Settings',self,function(s)s:showPage('equipment')end);equipment:initialise();self:addChild(equipment)
- local buybacks=ISButton:new(430,5,180,28,'Buybacks',self,function(s)s:showPage('buybacks')end);buybacks:initialise();self:addChild(buybacks)
- local sounds=ISButton:new(810,5,110,28,'Settings',self,function(s)s:showPage('sounds')end);sounds:initialise();self:addChild(sounds)
- local colors=ISButton:new(620,5,180,28,'Color Prices',self,function(p)p:showPage('colorPrices')end);colors:initialise();self:addChild(colors)
+ local prices=UIFont.button(10,5,180,28,'Prices & Catalog',self,function(s)s:showPage('prices')end);prices:initialise();self:addChild(prices)
+ local equipment=UIFont.button(200,5,220,28,'Accessory Settings',self,function(s)s:showPage('equipment')end);equipment:initialise();self:addChild(equipment)
+ local buybacks=UIFont.button(430,5,180,28,'Buybacks',self,function(s)s:showPage('buybacks')end);buybacks:initialise();self:addChild(buybacks)
+ local sounds=UIFont.button(810,5,110,28,'Settings',self,function(s)s:showPage('sounds')end);sounds:initialise();self:addChild(sounds)
+ local colors=UIFont.button(620,5,180,28,'Color Prices',self,function(p)p:showPage('colorPrices')end);colors:initialise();self:addChild(colors)
  require('TSBAstroluxVend/AppraisalPartPanel').create(self,button)
  local audio=self.settings.audio or {}
  self.purchaseSound=tick('sounds',10,70,'AstroluxPurchaseSound','Purchase Button / Trade-In Sound',function(p)AudioAutosave.save(p)end);self.purchaseSound:setSelected(1,audio.purchaseSound~=false)
@@ -127,7 +129,7 @@ function A:createChildren()
  self.excludeBuybackBattery=tick('buybacks',10,290,'AstroluxBuybackBattery','Exclude Battery from Installed-Parts Count',nil);self.excludeBuybackBattery:setSelected(1,self.settings.excludeBuybackBattery~=false)
  self.allowHotwiredBuybacks=tick('buybacks',470,255,'AstroluxHotwiredBuybacks','Allow Hotwired Vehicle Trade-Ins',nil);self.allowHotwiredBuybacks:setSelected(1,self.settings.allowHotwiredBuybacks~=false)
  button('buybacks',10,340,550,'Save Buyback Policy',function(s)s:submit('buybacks')end)
- local vehiclePrices=ISButton:new(620,5,180,28,'Vehicles & Prices',self,function(s)s:showPage('vehiclePrices')end);vehiclePrices:initialise();self:addChild(vehiclePrices)
+ local vehiclePrices=UIFont.button(620,5,180,28,'Vehicles & Prices',self,function(s)s:showPage('vehiclePrices')end);vehiclePrices:initialise();self:addChild(vehiclePrices)
  for i,key in ipairs({'normal','heavy','sports'})do
   local value=self.settings[key];if key=='price'then value=self.offer and (self.offer.basePrice or self.offer.price) or ''end
   self.fields[key]=field('prices',190,55+(i-1)*38,value)
@@ -291,7 +293,7 @@ function A:prerender()
   self:drawText('Missing parts pay zero. Player-made matching keys are accepted.',10,410,0.8,0.8,0.8,1,UIFont.Small)
  elseif self.page=='prices'then
   for i,label in ipairs({'Normal Base','Heavy Duty Base','Sports Base'})do self:drawText(label,10,60+(i-1)*38,1,1,1,1,UIFont.Small)end
-  self:drawText('Special Paint Extra ($)',440,60,1,1,1,1,UIFont.Small);self:drawText('Open Vehicles & Prices for model-wide prices and variant overrides.',440,200,0.8,0.8,0.8,1,UIFont.Small)
+  self:drawText('Special Paint Extra ($)',440,60,1,1,1,1,UIFont.Small);self:drawText('Set model and variant prices in Vehicles & Prices.',440,200,0.8,0.8,0.8,1,UIFont.Small)
   self:drawText('Increase per Purchase (%)',440,250,1,1,1,1,UIFont.Small)
   self:drawText('Recovery per Game Day (%)',440,290,1,1,1,1,UIFont.Small)
   self:drawText('Base vehicle prices exclude chosen paint and accessories.',10,380,0.8,0.8,0.8,1,UIFont.Small)

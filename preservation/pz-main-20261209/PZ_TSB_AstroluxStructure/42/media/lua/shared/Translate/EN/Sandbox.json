@@ -1,0 +1,5 @@
+{
+  "Sandbox_TSBAstroluxStructure": "Astrolux Motors Auto Dealer",
+  "Sandbox_TSBAstroluxStructure_AutoPlaceLouisville": "Automatically place the Louisville dealership",
+  "Sandbox_TSBAstroluxStructure_AutoPlaceLouisville_tooltip": "Automatically place the dealership at the default Louisville site when the area is loaded and a player is nearby. Disable to choose placement yourself. Disabling does not remove an existing dealership."
+}

@@ -1,3 +1,4 @@
+package.path='mods/PZ_TSB_AstroluxStructure/42/media/lua/client/?.lua;'..package.path
 package.loaded['TSBAstroluxVend/AppraisalProfiles']={resolve=function()return {}end}
 local base='mods/PZ_TSB_AstroluxStructure/42/media/lua/'
 local installed='mods/PZ_TSB_AstroluxStructure/42/media/lua/'

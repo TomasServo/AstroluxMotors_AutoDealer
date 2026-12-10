@@ -133,7 +133,7 @@ local function view(p,t,message,quote,args,tradeQuote,tradeSuccess)
     end
     local order=db.orders[tostring(p:getUsername())]
     local rules=Prices.view(db.pricing)
-    reply(p,{ok=true,message=message or (not Power.available(t) and Power.message) or 'Select a vehicle and request a price quote.',terminal=t.id,displayNumber=t.displayNumber,spawnArea=t.spawnArea,deliveryBorder=t.deliveryBorder==true,deliveryNumber=t.deliveryNumber~=false,
+    reply(p,{ok=true,message=message or (paymentOptions.errors and #paymentOptions.errors>0 and table.concat(paymentOptions.errors,' | ')) or (not Power.available(t) and Power.message) or 'Select a vehicle and request a price quote.',terminal=t.id,displayNumber=t.displayNumber,spawnArea=t.spawnArea,deliveryBorder=t.deliveryBorder==true,deliveryNumber=t.deliveryNumber~=false,
         offers=list,page=page,pages=pages,total=total,quote=quote,
         order=order and {id=order.id,status=order.status,terminal=order.terminal},simple=true,
         bankAvailable=bankOK,bankBalance=bankOK and bankBalance or nil,paymentMethods=paymentOptions.methods,paymentLabels=paymentOptions.labels,bankBalances=paymentOptions.balances,
