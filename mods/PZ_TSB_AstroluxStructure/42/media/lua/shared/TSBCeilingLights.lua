@@ -52,6 +52,17 @@ function M.refresh(o)
  if type(tag)=='string' and tag:match('^panel[1-5]$') then
   color={color[1]*1.5,color[2]*1.5,color[3]*1.5}
  end
+ -- Use the same native RGB encoding as Hue, including on remote clients.
+ local switch,linked=M.resolveSwitch(o)
+ local hue=o:getModData().TSBHueNativeColorV1
+ local wall=switch and switch:getModData().TSBHueNativeColorV1
+ if wall and (not hue or (wall.revision or 0)>(hue.revision or 0)) then hue=wall end
+ if hue and not hue.restore and type(hue.color)=='table' then
+  local c=hue.color
+  if type(c[1])=='number' and type(c[2])=='number' and type(c[3])=='number' then
+   color={c[1]*0.5,c[2]*0.5,c[3]*0.5}
+  end
+ end
  local changed=false
  if math.abs(o:getPrimaryR()-color[1])>0.001 then o:setPrimaryR(color[1]);changed=true end
  if math.abs(o:getPrimaryG()-color[2])>0.001 then o:setPrimaryG(color[2]);changed=true end
@@ -60,7 +71,6 @@ function M.refresh(o)
  -- Reapply the current state only after a color change; never toggle or refill.
  if changed then o:switchLight(o:isActivated()) end
  if isClient() then return true end
- local switch,linked=M.resolveSwitch(o)
  if linked then
   local on=switch~=nil and switch:isActivated()
   if o:isActivated()~=on then
