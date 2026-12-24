@@ -240,7 +240,7 @@ function P.resolve(vehicle,settings)
   if not Stock.optional(id) and not Stock.blank(name,id) and not Equipment.optional(script,id)then
    local part=vehicle:getPartById(id)
    local types=part and part:getItemType()
-   if id=='Engine' or id=='Heater' or not part or (types and not types:isEmpty())then
+   if id=='Engine' or id=='Heater' or not part or (types and not types:isEmpty() and not Stock.placeholder(part))then
     result[#result+1]=id
    end
   end

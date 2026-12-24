@@ -7,10 +7,16 @@ function D.prepare(vehicle,camperTop,equipment)
     local script=vehicle:getScript():getFullName()
     local selected=Equipment.selection(equipment,vehicle:getScript(),camperTop)
     local selectedParts=Equipment.parts(vehicle:getScript(),selected)
+    -- A bullbar replaces the verified standard bumper. Never empty the slot.
+    local defaults={}
+    for _,d in ipairs(Equipment.list(vehicle:getScript())) do
+        if d.stock and Equipment.compatible(vehicle:getScript(),d) then defaults[d.slots[1].part]=d.stock end
+    end
     local changes={}
     for i=0,vehicle:getPartCount()-1 do
         local part=vehicle:getPartByIndex(i);local id=part:getId()
         local itemType,model=Stock.choice(script,id)
+        if defaults[id] and not itemType then itemType,model=defaults[id][1],defaults[id][2] end
         if selectedParts[id] then
             local choice=selectedParts[id];local item=instanceItem(choice.item)
             if not item then error('Selected accessory unavailable: '..choice.item,0)end

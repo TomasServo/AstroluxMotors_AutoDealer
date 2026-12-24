@@ -50,6 +50,10 @@ function E.list(script)
   for _,d in ipairs(E.definitions)do local slots=E.compatible(script,d)
    for _,s in ipairs(slots or {})do covered[s.part]=true end
   end
+  -- Drop old native choices after a provider or adapter refresh.
+  if cached then for _,d in ipairs(cached.extra)do
+   if E.byID[d.id]==d then E.byID[d.id]=nil end
+  end end
   local extra,issues=Discovery.scan(script,covered)
   cached={script=script,extra=extra,issues=issues,version=Adapters.version};discovered[full]=cached
   for _,d in ipairs(extra)do E.byID[d.id]=d end

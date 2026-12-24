@@ -17,6 +17,13 @@ end
 function S.blank(script,id)
  local a=Adapters.get(script);return a and (a.blankParts or {})[id]==true or false
 end
+-- Providers use nil, nil1, nil2, etc. for non-installable virtual slots.
+-- Missing real items and malformed removable parts must still fail delivery.
+function S.placeholder(part)
+ if not part or part:getTable('install') or part:getTable('uninstall') then return false end
+ local types=part:getItemType()
+ return types and types:size()==1 and tostring(types:get(0)):match('^nil%d*$')~=nil
+end
 function S.validate(script)
     -- A body mesh authored as an armored/rack-equipped variant cannot safely
     -- be stripped like an optional slot. Refuse known variants before payment.

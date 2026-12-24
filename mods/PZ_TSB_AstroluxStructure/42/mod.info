@@ -1,9 +1,9 @@
 name=Astrolux Motors Auto Dealer
 id=PZ_TSB_AstroluxStructure
 author=TomasServo
-modversion=0.6.6-test-price
-versionMin=42.21.0
-description=Astrolux Motors Auto Dealer development candidate: dealership and integrated twelve-bay tower. Tower placement remains restricted to the existing test world pending release audit. Existing mod ID retained for save compatibility.
+modversion=0.6.8-compat
+versionMin=42.23.0
+description=Vehicle sales, trade-ins and delivery with optional KI5 accessories and native mod vehicle support. Multiplayer remains experimental.
 
 pack=TSBAstroluxDisplay
 tiledef=TSBAstroluxDisplay 7981
