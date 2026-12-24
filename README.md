@@ -1,22 +1,20 @@
 # Astrolux Motors Auto Dealer
 
-**1.0 for Project Zomboid Build 42.** Multiplayer remains experimental. See [1.0 validation and package compatibility](docs/RELEASE-1.0.txt).
+**Vehicle compatibility update 0.6.8-compat for Build 42.23.0 and later.** Multiplayer remains experimental.
 
-[Download 1.0](https://github.com/TomasServo/AstroluxMotors_AutoDealer/releases/tag/v1.0.0) · [Install the Challenge or saved world](docs/wiki/Install-the-Demo.md) · [Project wiki](https://github.com/TomasServo/AstroluxMotors_AutoDealer/wiki)
+This branch tracks [Workshop item 3830365909](https://steamcommunity.com/sharedfiles/filedetails/?id=3830365909) as downloaded on 24 December 2026. The mod version follows the installed 0.6.6-test-price line. The separate historical 1.0 release branch uses different assets.
+
+The dealer recognizes loaded vehicles and offers 818 optional KI5 accessory combinations across 73 vehicle and trailer scripts when their providers are installed. The original Hilux adapter remains in place. No vehicles are bundled. Enable eligible models in the owner settings. Review newly discovered accessories and configure their prices before enabling them. Ambiguous item and model combinations need a provider adapter.
 
 A furnished glass showroom with vehicle sales, trade-ins, configurable pricing and delivery areas, automatic entrances, sales kiosks, mannequin controls and personal audio settings.
 
 ## Package compatibility
 
-Workshop uses the original public 0.9 tile IDs. TSB servers using the existing remapped dev package must use the separately named **TSB integration** archive. These packages are not interchangeable in an existing save. The public package conflicts with current TSB_Environment registrations; no automatic migration is provided.
+This branch and the verified Workshop download use GroundPillar 8010, DiagonalPillar 8011 and OctagonFloor 8012. Keep your existing tile registrations. Do not switch a save using 7994, 7995 and 7996 to this build. Back up saves before updating. The historical 1.0 packaging script and release notes apply only to the separate release branch.
 
 ## Install
 
-With the game closed, install the release's `mods/PZ_TSB_AstroluxStructure` folder into your game profile's `mods` directory. For the Challenge and bundled world, also install and enable `PZ_TSB_AstroluxTestMap`, displayed as **Astrolux Test Lot (Single Player Preview)**. Avoid duplicate local and Workshop installations.
-
-Choose **Challenges -> Astrolux Motors Auto Dealer** for a fresh showroom. To import the supplied world, follow the [exact save-folder instructions](docs/wiki/Install-the-Demo.md); the save ZIP alone does not install its required mods. Resume through **Load** after quitting normally.
-
-The matching saved world is [Astrolux Motors Auto Dealer.zip](https://github.com/TomasServo/AstroluxMotors_AutoDealer/raw/refs/tags/v0.9-beta/bundled-saves/Astrolux%20Motors%20Auto%20Dealer.zip). The Challenge and bundled world are retained historical 0.9 artifacts; they have not been revalidated for 1.0. No debug mode or manual tower paste is needed for the Challenge.
+Install only the `mods/PZ_TSB_AstroluxStructure` folder for this version. Avoid duplicate local and Workshop installations. The older demo, TestMap and bundled 0.9 world are historical artifacts with different registrations. Do not use them with this build.
 
 ## Historical 0.9 changes and validation
 

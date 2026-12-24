@@ -1,6 +1,7 @@
 -- Read loaded native definitions only. Never execute provider install callbacks
 -- or infer an item/model pairing from similar names.
 local Stock=require 'TSBAstroluxVend/Stock'
+local fits=require 'TSBAstroluxVend/Adapters/KI5Data'
 local D={}
 local function at(map,key)
  if not map then return nil end
@@ -18,9 +19,48 @@ local function words(text)
 end
 function D.optional(id)
  local name=id:lower()
- return Stock.optional(id) or name:find('steprail',1,true)~=nil or name:find('generator',1,true)~=nil
+ if Stock.optional(id) then return true end
+ name=name:gsub('[^%w]','')
+ return name:match('snorkel%d*$')~=nil or name:match('rooflights%d*$')~=nil
+     or name:match('bedcap%d*$')~=nil or name:match('winch%d*$')~=nil
+end
+-- Only use mappings verified against the complete native slot signature.
+-- Preserve native IDs so saved orders and owner pricing still resolve.
+local function reviewed(out,issues,full,part,fit,items,install)
+ local id=part:getId()
+ local models={}
+ for i=0,part:getModelCount()-1 do models[#models+1]=part:getModel(i):getId() end
+ local manager=getScriptManager()
+ if table.concat(items,',')~=fit.types or table.concat(models,',')~=fit.models
+    or (fit.stock and not manager:FindItem(fit.stock[1])) then
+  issues[#issues+1]=id..': changed KI5 fitment; review required'
+  return
+ end
+ local required=words(at(install,'requireInstalled'))
+ local excluded=words(at(install,'requireUninstalled'))
+ local position=getTextOrNull and getTextOrNull('IGUI_VehiclePart'..id)
+ position=position or id:gsub('^DAMN',''):gsub('(%l)(%u)','%1 %2')
+ for _,choice in ipairs(fit.choices) do
+  local item=choice[1]
+  local def=manager:FindItem(item)
+  if def then
+   local visible={}
+   for model in choice[2]:gmatch('[^,]+') do visible[#visible+1]=model end
+   local label=(def.getDisplayName and def:getDisplayName()) or item
+   if label~=position then label=position..' - '..label end
+   local effect='Factory fitted. Uses native equipment stats.'
+   if #required>0 then effect=effect..' Requires '..table.concat(required,', ')..'.' end
+   out[#out+1]={id='native:'..full..':'..id..':'..item,vehicle=full,label=label,
+    price=choice[3],effect=effect,ki5=true,stock=fit.stock,
+    exclusiveGroup=#fit.choices>1 and id or nil,
+    requiredParts=required,excludedParts=excluded,
+    slots={{part=id,item=item,model=visible[1] or false,models=visible}}}
+  else issues[#issues+1]=id..': missing '..item end
+ end
 end
 function D.scan(script,covered)
+ local full=script:getFullName()
+ local supported=fits[full]
  local out,issues={},{}
  if not script.getPartCount then return out,issues end
  local probe
@@ -38,12 +78,17 @@ function D.scan(script,covered)
  table.sort(parts,function(a,b)return a:getId()<b:getId()end)
  for _,part in ipairs(parts)do
   local id=part:getId()
-  if D.optional(id) and not covered[id] then
+  local fit=supported and supported[id]
+  if (fit or D.optional(id)) and not covered[id] then
    local install,uninstall,itemTypes,specificItem,allModels=definitions(part,id)
    local items=values(itemTypes)
    if not install or not uninstall then
     issues[#issues+1]=id..': no removable native install definition'
-   elseif #items~=1 or specificItem==true or (part:getModelCount()>1 and allModels~=true) then
+   elseif fit then
+    reviewed(out,issues,full,part,fit,items,install)
+   -- VehiclePart:getItemType() has already expanded mechanic-specific IDs.
+   -- A script table without a native descriptor cannot prove that expansion.
+   elseif #items~=1 or (specificItem==true and type(part)=='table') or (part:getModelCount()>1 and allModels~=true) then
     issues[#issues+1]=id..': multiple/unknown item mappings; compatibility mapping needed'
    else
     local item=items[1];local manager=getScriptManager()
